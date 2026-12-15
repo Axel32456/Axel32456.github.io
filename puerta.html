@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factible</title>
+    <link rel="stylesheet" type="text/css" href="mesa.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>FACTIBLE</h1>
+    </header>
+
+    <nav>
+        <a href="index.html">
+            <img src="casa.png" alt="Inicio"> Inicio
+        </a> |
+        <a href="index.html#productos">
+            <img src="productos.png" alt="Productos"> Productos
+        </a> |
+        <a href="index.html#contacto">
+            <img src="contacto.png" alt="Contacto"> Contacto
+        </a> |
+        <a href="index.html#carrito">
+            <img src="carrito.png" alt="Acerca de nosotros"> carrito
+        </a>
+        |
+        <a id="loginImg">
+            <img src="login.png" alt="Login" id="loginImg" class="login-icon"> Cuenta <!-- Imagen para abrir el login -->
+        </a>
+        <!-- Enlace a la ventana emergente de registro -->
+        <div class="login-container">
+            <div class="login-form" id="loginForm" style="display: none;">
+                <!-- Inicialmente oculto -->
+                <form action="login.php" method="post">
+                    <label for="usuario">Usuario:</label>
+                    <input type="text" id="usuario" name="usuario" required>
+                    <br>
+                    <label for="contrasena">Contraseña:</label>
+                    <input type="password" id="contrasena" name="contrasena" required>
+                    <br>
+                    <input type="submit" value="Iniciar sesión">
+                </form>
+                <p>¿No tienes una cuenta? <a href="#" onclick="abrirRegistro()">Regístrate aquí</a>.</p>
+            </div>
+        </div>
+
+        <div id="registroModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close" onclick="cerrarRegistro()">&times;</span>
+                <h2>Registro</h2>
+                <form action="registro.php" method="post" onsubmit="return enviarFormularioRegistro()">
+                    <!-- Contenido del formulario de registro -->
+                    <label for="nombre_reg">Nombre:</label>
+                    <input type="text" id="nombre_reg" name="nombre_reg" required>
+                    <br>
+                    <label for="email_reg">Email:</label>
+                    <input type="email" id="email_reg" name="email_reg" required>
+                    <br>
+                    <label for="usuario_reg">Usuario:</label>
+                    <input type="text" id="usuario_reg" name="usuario_reg" required>
+                    <br>
+                    <label for="contrasena_reg">Contraseña:</label>
+                    <input type="password" id="contrasena_reg" name="contrasena_reg" required>
+                    <br>
+                    <input type="submit" value="Registrarse">
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <section id="detalleProducto">
+        <div class="product-details-card">
+            <div class="product-details-content">
+                <img src="puerta.jpg" alt="Mesa Redonda Blanca">
+                <div class="product-details-info">
+                    <h3 id="productoTitulo">Puerta De Madera</h3>
+                    <p>Descubre la perfecta combinación de estilo y funcionalidad con nuestras puertas de madera meticulosamente diseñadas.</p>
+
+                    <p>Características:</p>
+                    <ul>
+                        <li><h3>Madera de Calidad Premium:</h3> Utilizamos maderas seleccionadas cuidadosamente para garantizar resistencia y belleza duradera.</li>
+                        <li><h3>Diseño Personalizado:</h3> Ofrecemos opciones de diseño personalizado para adaptarnos a tu estilo y preferencias.</li>
+                        <li><h3>Acabado Impecable:</h3> Cada puerta se entrega con un acabado suave y pulido para resaltar la belleza natural de la madera.</li>
+                        <li><h3>Fácil Mantenimiento:</h3> Diseñadas para facilitar el mantenimiento, nuestras puertas de madera son fáciles de limpiar y conservar.</li>
+                        <li><h3>Instalación Profesional:</h3> Contamos con servicios de instalación profesional para garantizar un ajuste perfecto en tu hogar.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="product-details-actions">
+                <p id="productoPrecio" class="product-details-price">$50.000</p>
+                <button onclick="mostrarVentanaCompra()">Comprar Ahora</button>
+            </div>
+        </div>
+    </section>
+
+    <div id="ventanaCompra" class="modal" style="display: none;">
+        <div id="ventanaCompraContent" class="modal-content">
+            <span class="close" onclick="cerrarVentanaCompra()">&times;</span>
+            <h2>Confirmar Compra</h2>
+            <p id="nombreProductoCompra"></p>
+           <p>Cantidad: <input type="number" id="cantidadCompra" value="1" min="1" oninput="actualizarTotalCompra()"></p>
+            <p>Total: $<span id="totalCompra">0.00</span></p>
+            <button onclick="confirmarCompra()">Confirmar Compra</button>
+        </div>
+    </div>
+
+    <section class="secondary-products">
+    <div class="product-details-card">
+        <img src="ollas.jpg" alt="Ollas">
+        <div class="product-details-info">
+            <h3>Ollas</h3>
+            <p>Descubre la excelencia culinaria con nuestras Ollas de Alta Calidad, diseñadas para elevar tu experiencia en la cocina.</p>
+        </div>
+        <div class="product-details-actions">
+            <p class="product-details-price">$72.000</p>
+            <button id="verDetallesOllas" onclick="redirigirAOllas()">Ver Detalles</button>
+        </div>
+    </div>
+
+        <!-- Segunda Card - Taladro Eléctrico -->
+         <div class="product-details-card">
+        <img src="taladro.jpg" alt="Taladro Eléctrico">
+        <div class="product-details-info">
+            <h3>Taladro Eléctrico</h3>
+            <p>Realiza perforaciones con precisión y potencia con nuestro Taladro Eléctrico. Ideal para proyectos de bricolaje y construcción.</p>
+        </div>
+        <div class="product-details-actions">
+            <p class="product-details-price">$70.000</p>
+            <button id="verDetallesTaladro" onclick="redirigirATaladro()">Ver Detalles</button>
+        </div>
+    </div>
+
+        <div class="product-details-card">
+            <img src="mesa.jpg" alt="Puerta de Madera">
+            <div class="product-details-info">
+                <h3>Mesa</h3>
+                <p>Añade un toque de elegancia y calidez a tu hogar con nuestra encantadora Mesa Redonda de Madera Blanca.</p>
+            </div>
+            <div class="product-details-actions">
+            <p class="product-details-price">$170000</p>
+            <button id="verDetallesTaladro" onclick="redirigirAMesa()">Ver Detalles</button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const loginImg = document.getElementById('loginImg');
+        const loginForm = document.getElementById('loginForm');
+        const registroBtn = document.getElementById('registroBtn');
+        const registroModal = document.getElementById('registroModal');
+        const closeRegistro = document.getElementById('closeRegistro');
+        const openRegistro = document.getElementById('openRegistro');
+
+        loginImg.addEventListener('click', () => {
+            if (loginForm.style.display === 'none') {
+                loginForm.style.display = 'block';
+                registroModal.style.display = 'none'; // Oculta la ventana de registro si está abierta
+            } else {
+                loginForm.style.display = 'none';
+            }
+        });
+
+        registroBtn.addEventListener('click', () => {
+            registroModal.style.display = 'block';
+        });
+
+        closeRegistro.addEventListener('click', () => {
+            registroModal.style.display = 'none';
+        });
+
+        openRegistro.addEventListener('click', () => {
+            registroModal.style.display = 'block';
+        });
+
+        // Cerrar la ventana emergente si el usuario hace clic fuera de ella
+        window.addEventListener('click', (event) => {
+            if (event.target === registroModal) {
+                registroModal.style.display = 'none';
+            }
+        });
+
+        function abrirRegistro() {
+            var registroModal = document.getElementById('registroModal');
+            registroModal.style.display = 'block';
+        }
+
+        function cerrarRegistro() {
+            var registroModal = document.getElementById('registroModal');
+            registroModal.style.display = 'none';
+        }
+
+ function actualizarTotalCompra() {
+    // Obtener la cantidad seleccionada
+    var cantidadCompra = parseInt(document.getElementById('cantidadCompra').value);
+
+    // Validar que la cantidad sea un número positivo
+    if (isNaN(cantidadCompra) || cantidadCompra < 1) {
+        alert('Por favor, ingrese una cantidad válida.');
+        return;
+    }
+
+    // Obtener el precio del producto desde el elemento en el DOM
+    var precioProducto = parseFloat(document.getElementById('productoPrecio').innerText.replace('$', ''));
+
+    // Calcular el total
+    var totalCompra = cantidadCompra * precioProducto;
+
+    // Mostrar el total en la ventana de compra
+    document.getElementById('totalCompra').textContent = totalCompra.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); // Formatear el total con un solo signo monetario
+}
+
+
+
+        // Llamar a la función cuando se muestra la ventana de compra
+        function mostrarVentanaCompra() {
+            // Obtener información del producto
+            var nombreProducto = document.getElementById('productoTitulo').textContent;
+
+            // Mostrar ventana de compra
+            document.getElementById('nombreProductoCompra').textContent = 'Producto: ' + nombreProducto;
+            // Llamar a la función para inicializar el total
+            actualizarTotalCompra();
+
+            var ventanaCompra = document.getElementById('ventanaCompra');
+            ventanaCompra.style.display = 'block';
+        }
+
+        function confirmarCompra() {
+            // Puedes realizar acciones adicionales aquí (por ejemplo, enviar información al servidor)
+
+            // Mostrar mensaje de compra confirmada
+            alert('¡Compra confirmada! Gracias por tu compra.');
+
+            // Cerrar la ventana de compra
+            cerrarVentanaCompra();
+        }
+
+        // Agregar evento onchange al campo de cantidad
+        document.getElementById('cantidadCompra').addEventListener('input', function () {
+            // Actualizar el total cuando cambie la cantidad
+            actualizarTotalCompra();
+        });
+
+        function cerrarVentanaCompra() {
+            // Cerrar ventana de compra
+            var ventanaCompra = document.getElementById('ventanaCompra');
+            ventanaCompra.style.display = 'none';
+        }
+
+        function registroExitoso() {
+            // Mostrar mensaje de registro exitoso
+            alert('¡Registro exitoso!');
+
+            // Redirigir a "mesa.html"
+            window.location.href = 'mesa.html';
+        }
+
+        function enviarFormularioRegistro() {
+            // Lógica para enviar el formulario
+
+            // Si el registro es exitoso, llamar a la función registroExitoso
+            registroExitoso();
+
+        }
+            function redirigirAOllas() {
+        window.location.href = 'ollas.html';
+    }
+        function redirigirATaladro() {
+        window.location.href = 'taladro.html';
+    }
+            function redirigirAMesa() {
+        window.location.href = 'mesa.html';
+    }
+    </script>
+
+</body>
+
+</html>

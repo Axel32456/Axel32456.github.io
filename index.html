@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factible</title>
+    <link rel="stylesheet" type="text/css" href="css.css">
+</head>
+
+<body>
+    <header>
+        <h1>FACTIBLE</h1>
+    </header>
+
+    <nav>
+        <a href="#inicio">
+            <img src="casa.png" alt="Inicio"> Inicio
+        </a> |
+        <a href="#productos">
+            <img src="productos.png" alt="Productos"> Productos
+        </a> |
+        <a href="#contacto">
+            <img src="contacto.png" alt="Contacto"> Contacto
+        </a> |
+        <a href="#carrito">
+            <img src="carrito.png" alt="Acerca de nosotros"> carrito
+        </a>
+        |
+        <a id="loginImg">
+            <img src="login.png" alt="Login" id="loginImg" class="login-icon"> Cuenta <!-- Imagen para abrir el login -->
+        </a>
+
+        <div class="login-container">
+            <div class="login-form" id="loginForm" style="display: none;">
+                <form action="login.php" method="post">
+                    <label for="usuario">Usuario:</label>
+                    <input type="text" id="usuario" name="usuario" required>
+                    <br>
+                    <label for="contrasena">Contraseña:</label>
+                    <input type="password" id="contrasena" name="contrasena" required>
+                    <br>
+                    <input type="submit" value="Iniciar sesión">
+                </form>
+                <p>¿No tienes una cuenta? <a href="#" onclick="abrirRegistro()">Regístrate aquí</a>.</p>
+            </div>
+        </div>
+
+        <div id="registroModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close" onclick="cerrarRegistro()">&times;</span>
+                <h2>Registro</h2>
+                <form action="registro.php" method="post">
+                    <label for="nombre_reg">Nombre:</label>
+                    <input type="text" id="nombre_reg" name="nombre_reg" required>
+                    <br>
+                    <label for="email_reg">Email:</label>
+                    <input type="email" id="email_reg" name="email_reg" required>
+                    <br>
+                    <label for="usuario_reg">Usuario:</label>
+                    <input type="text" id="usuario_reg" name="usuario_reg" required>
+                    <br>
+                    <label for="contrasena_reg">Contraseña:</label>
+                    <input type="password" id="contrasena_reg" name="contrasena_reg" required>
+                    <br>
+                    <input type="submit" value="Registrarse">
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <section id="inicio" class="inicio-background">
+        <div class="overlay"></div>
+        <div class="inicio-texto">
+            <h2>Bienvenido a Factible</h2>
+            <p>Descubre nuestros productos de alta calidad.</p>
+        </div>
+    </section>
+
+    <section id="productos">
+<div class="product-card" id="product1">
+    <img src="mesa.jpg" alt="Producto 1">
+    <h3>Mesa</h3>
+    <p>Añade un toque de elegancia y calidez a tu hogar con nuestra encantadora Mesa Redonda de Madera Blanca.</p>
+    <span class="precio">$170.000</span> 
+    <button onclick="window.location.href='mesa.html'">Ver Detalles</button>
+    <button onclick="agregarAlCarrito('Mesa', 170000)">Agregar al Carrito</button>
+</div>
+
+<!-- Modifica el botón Ver Detalles para las Ollas -->
+<div class="product-card" id="product2">
+    <img src="ollas.jpg" alt="Producto 1">
+    <h3>Ollas</h3>
+    <p>Descubre la excelencia culinaria con nuestras Ollas de Alta Calidad, diseñadas para elevar tu experiencia en la cocina.</p>
+    <span class="precio">$72.000</span> 
+    <button onclick="window.location.href='ollas.html'">Ver Detalles</button>
+    <button onclick="agregarAlCarrito('Ollas', 72000)">Agregar al Carrito</button>
+</div>
+
+
+        <div class="product-card" id="product3">
+            <img src="heladera.jpg" alt="Producto 1">
+            <h3>Heladera</h3>
+            <p>Transforma tu hogar con nuestra Heladera de Alta Eficiencia Energética, la combinación perfecta de estilo y rendimiento.</p>
+            <span class="precio">$300.000</span> 
+            <button onclick="window.location.href='heladera.html'">Ver Detalles</button>
+            <button onclick="agregarAlCarrito('Heladera', 300000)">Agregar al Carrito</button>
+        </div>
+
+        <div class="product-card" id="product4">
+            <img src="puerta.jpg" alt="Producto 1">
+            <h3>Puerta</h3>
+            <p>Añade un toque de elegancia y calidez a tu hogar con nuestra encantadora Mesa Redonda de Madera Blanca.</p>
+            <span class="precio">$50.000</span> 
+            <button onclick="window.location.href='puerta.html'">Ver Detalles</button>
+            <button onclick="agregarAlCarrito('Puerta', 50000)">Agregar al Carrito</button>
+        </div>
+
+        <div class="product-card" id="product5">
+            <img src="taladro.jpg" alt="Producto 1">
+            <h3>Taladro</h3>
+            <p>Experimenta la potencia en tus manos con nuestro Taladro Eléctrico de Alto Rendimiento.</p>
+            <span class="precio">$70.000</span> 
+            <button onclick="window.location.href='taladro.html'">Ver Detalles</button>
+            <button onclick="agregarAlCarrito('Taladro', 70000)">Agregar al Carrito</button>
+        </div>
+
+        <div class="product-card" id="product6">
+            <img src="neumaticos.jpg" alt="Producto 1">
+            <h3>Neumaticos</h3>
+            <p>Diseñados para ofrecer un agarre excepcional en todas las condiciones, estos neumáticos garantizan un viaje suave y seguro.</p>
+            <span class="precio">$140.000</span> 
+            <button onclick="window.location.href='neumaticos.html'">Ver Detalles</button>
+            <button onclick="agregarAlCarrito('Neumaticos', 140000)">Agregar al Carrito</button>
+        </div>
+
+    </section>
+
+    <section id="galeria">
+        <h2>PROMOCIONES</h2>
+        <div class="imagen-horizontal">
+            <img src="silla gamer.jpg" alt="Imagen 1">
+        </div>
+        <div class="imagen-horizontal">
+            <img src="lavarropas.jpg" alt="Imagen 2">
+        </div>
+        <div class="imagen-horizontal">
+            <img src="jardineria.jpg" alt="Imagen 3">
+        </div>
+    </section>
+
+    <section id="carrito">
+        <h2>Carrito de Compras</h2>
+        <ul id="carritoLista">
+        </ul>
+        <p>Total: $<span id="totalCarrito">0.00</span></p>
+        <button onclick="realizarCompra()">Realizar Compra</button>
+    </section>
+
+    <section id="contacto">
+        <h2>Contacto</h2>
+        <p>¿Tienes preguntas? ¡Contáctanos!</p>
+        <form action="login.php" method="post">
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" name="nombre" required>
+            <br>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+            <br>
+            <label for="mensaje">Mensaje:</label>
+            <textarea id="mensaje" name="mensaje" required></textarea>
+            <br>
+            <input type="submit" value="Enviar">
+        </form>
+    </section>
+
+    <div id="registroModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeRegistro">&times;</span>
+            <h2>Registro</h2>
+            <form action="registro.php" method="post">
+                <label for="nombre_reg">Nombre:</label>
+                <input type="text" id="nombre_reg" name="nombre_reg" required>
+                <br>
+                <label for="email_reg">Email:</label>
+                <input type="email" id="email_reg" name="email_reg" required>
+                <br>
+                <label for="usuario_reg">Usuario:</label>
+                <input type="text" id="usuario_reg" name="usuario_reg" required>
+                <br>
+                <label for="contrasena_reg">Contraseña:</label>
+                <input type="password" id="contrasena_reg" name="contrasena_reg" required>
+                <br>
+                <input type="submit" value="Registrarse">
+            </form>
+        </div>
+    </div>
+
+    <div id="carritoIconoContainer">
+        <img id="carritoIcono" src="carrito.png" alt="Carrito de Compras" onclick="irAlCarrito()">
+    </div>
+
+</body>
+
+</html>
+    <script>
+        const loginImg = document.getElementById('loginImg');
+        const loginForm = document.getElementById('loginForm');
+        const registroBtn = document.getElementById('registroBtn');
+        const registroModal = document.getElementById('registroModal');
+        const closeRegistro = document.getElementById('closeRegistro');
+        const openRegistro = document.getElementById('openRegistro');
+
+        loginImg.addEventListener('click', () => {
+            if (loginForm.style.display === 'none') {
+                loginForm.style.display = 'block';
+                registroModal.style.display = 'none'; 
+            } else {
+                loginForm.style.display = 'none';
+            }
+        });
+
+        registroBtn.addEventListener('click', () => {
+            registroModal.style.display = 'block';
+        });
+
+        closeRegistro.addEventListener('click', () => {
+            registroModal.style.display = 'none';
+        });
+
+        openRegistro.addEventListener('click', () => {
+            registroModal.style.display = 'block';
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target === registroModal) {
+                registroModal.style.display = 'none';
+            }
+        });
+
+        function abrirRegistro() {
+            var registroModal = document.getElementById('registroModal');
+            registroModal.style.display = 'block';
+        }
+
+        function cerrarRegistro() {
+            var registroModal = document.getElementById('registroModal');
+            registroModal.style.display = 'none';
+        }
+
+        let contadorCarrito = 0;
+        let cantidadEnCarrito = 0;
+
+        function agregarProducto(productoId, precio) {
+            agregarAlCarrito(productoId, precio);
+            actualizarContadorCarrito();
+        }
+
+        const contadorCarritoSpan = document.getElementById('contadorCarrito');
+
+        function agregarAlCarrito(productoId, precio) {
+            const carritoLista = document.getElementById('carritoLista');
+            const totalCarrito = document.getElementById('totalCarrito');
+            const li = document.createElement('li');
+            li.textContent = `${productoId} - $${precio.toFixed(2)}`;
+            carritoLista.appendChild(li);
+            let total = parseFloat(totalCarrito.textContent);
+            total += parseFloat(precio);
+            totalCarrito.textContent = total.toFixed(2);
+            cantidadEnCarrito++;
+            contadorCarritoSpan.textContent = cantidadEnCarrito;
+        }
+
+        function actualizarContadorCarrito() {
+            contadorCarrito++;
+            contadorCarritoSpan.textContent = contadorCarrito;
+        }
+
+function limpiarCarrito() {
+    const carritoLista = document.getElementById('carritoLista');
+    const totalCarrito = document.getElementById('totalCarrito');
+
+    // Eliminar todos los elementos de la lista del carrito
+    while (carritoLista.firstChild) {
+        carritoLista.removeChild(carritoLista.firstChild);
+    }
+    totalCarrito.textContent = '0.00';
+    cantidadEnCarrito = 0;
+    contadorCarritoSpan.textContent = cantidadEnCarrito;
+}
+
+function realizarCompra() {
+    alert('Compra realizada. ¡Gracias por tu compra!');
+    limpiarCarrito();
+}
+        function irAlCarrito() {
+            const carritoSection = document.getElementById('carrito');
+            carritoSection.scrollIntoView({ behavior: 'smooth' });
+            contadorCarritoSpan.textContent = cantidadEnCarrito;
+            contadorCarritoSpan.style.display = 'inline';
+        }
+
+    contadorCarritoSpan.textContent = contadorCarrito;
+    contadorCarritoSpan.style.display = 'inline';
+    </script>
+
+</body>
+
+</html>
