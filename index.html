@@ -1,307 +1,3090 @@
 <!DOCTYPE html>
-<html lang="es">
+<html>
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Factible</title>
-    <link rel="stylesheet" type="text/css" href="css.css">
+
+    <title>Tarjeta para Eugenia</title>
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <style>
+
+        /* =========================
+           GENERAL
+           ========================= */
+
+        html
+        {
+            width: 100%;
+            height: 100%;
+        }
+
+        body
+        {
+            width: 100%;
+
+            background-color: lightpink;
+
+            text-align: center;
+
+            margin: 0;
+
+            min-height: 100vh;
+
+            overflow: hidden;
+
+            box-sizing: border-box;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+
+            align-items: center;
+
+            font-family:
+                "Trebuchet MS",
+                Arial,
+                sans-serif;
+        }
+
+
+        /* =========================
+           BOTONES
+           ========================= */
+
+        button
+        {
+            background-color: #d84b7a;
+
+            color: white;
+
+            font-size: 26px;
+
+            padding: 12px;
+
+            border-radius: 12px;
+
+            border: none;
+
+            cursor: pointer;
+        }
+
+
+        button:disabled
+        {
+            cursor: default;
+        }
+
+
+        /* =========================
+           CONTADOR
+           ========================= */
+
+        #contador
+        {
+            background-color: white;
+
+            padding: 20px;
+
+            border-radius: 20px;
+
+            box-shadow:
+                0 4px 16px gray;
+
+            color: deeppink;
+
+            font-size: 23px;
+
+            font-weight: bold;
+
+            margin: 0;
+
+            width: 80%;
+
+            max-width: 600px;
+
+            box-sizing: border-box;
+
+            text-align: center;
+        }
+
+        #mensajeContador
+        {
+            display: block;
+
+            margin-bottom: 12px;
+        }
+
+        #tiempoContador
+        {
+            display: block;
+        }
+
+
+        /* =========================
+           MENÚ
+           ========================= */
+
+        #menu
+        {
+            display: none;
+
+            background-color: white;
+
+            padding: 30px;
+
+            border-radius: 20px;
+
+            box-shadow:
+                0 4px 16px gray;
+
+            width: 80%;
+
+            max-width: 400px;
+
+            box-sizing: border-box;
+
+            z-index: 5;
+        }
+
+        #menu h2
+        {
+            color: deeppink;
+
+            font-family:
+                Georgia,
+                "Times New Roman",
+                serif;
+
+            margin-top: 0;
+        }
+
+        #menu button
+        {
+            display: block;
+
+            width: 100%;
+
+            margin-top: 12px;
+
+            font-size: 20px;
+        }
+
+
+        /* =========================
+           CONTROLES DE MÚSICA
+           ========================= */
+
+        #controlesMusica
+        {
+            position: fixed;
+
+            top: 2vh;
+
+            right: 2vw;
+
+            z-index: 20;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 1vh;
+
+            padding: 1.5vh;
+
+            background-color: white;
+
+            border-radius: 1vw;
+
+            box-shadow:
+                0 4px 16px gray;
+
+            width:
+                clamp(180px, 20vw, 280px);
+
+            box-sizing: border-box;
+
+            flex-direction: column;
+        }
+
+        #controlesMusica button
+        {
+            font-size:
+                clamp(10px, 1vw, 14px);
+
+            padding:
+                0.7vw 0.8vw;
+        }
+
+        #controlesMusica label
+        {
+            color: deeppink;
+
+            font-weight: bold;
+
+            font-size:
+                clamp(10px, 1vw, 14px);
+        }
+
+        #volumen
+        {
+            accent-color: deeppink;
+
+            width: 100%;
+        }
+
+        #tituloMusica
+        {
+            margin: 0;
+
+            color: deeppink;
+
+            font-size:
+                clamp(11px, 1.2vw, 16px);
+
+            font-weight: bold;
+        }
+
+        #botonesMusica
+        {
+            display: flex;
+
+            gap: 0.5vw;
+        }
+
+
+        /* =========================
+           FONDO ANIMADO
+           ========================= */
+
+        #fondoAnimado
+        {
+            position: fixed;
+
+            top: 0;
+
+            left: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            overflow: hidden;
+
+            pointer-events: none;
+
+            z-index: -1;
+        }
+
+        #fondoAnimado span
+        {
+            position: absolute;
+
+            font-size: 30px;
+
+            animation:
+                flotar 8s linear infinite;
+        }
+
+        @keyframes flotar
+        {
+            from
+            {
+                transform:
+                    translateY(100vh);
+
+                opacity: 0;
+            }
+
+            20%
+            {
+                opacity: 1;
+            }
+
+            80%
+            {
+                opacity: 1;
+            }
+
+            to
+            {
+                transform:
+                    translateY(-100px);
+
+                opacity: 0;
+            }
+        }
+
+        #fondoAnimado span:nth-child(1)
+        {
+            left: 10%;
+
+            font-size: 20px;
+
+            animation-duration: 7s;
+        }
+
+        #fondoAnimado span:nth-child(2)
+        {
+            left: 25%;
+
+            font-size: 30px;
+
+            animation-duration: 9s;
+        }
+
+        #fondoAnimado span:nth-child(3)
+        {
+            left: 40%;
+
+            font-size: 25px;
+
+            animation-duration: 6s;
+        }
+
+        #fondoAnimado span:nth-child(4)
+        {
+            left: 55%;
+
+            animation-duration: 10s;
+        }
+
+        #fondoAnimado span:nth-child(5)
+        {
+            left: 70%;
+
+            animation-duration: 8s;
+        }
+
+        #fondoAnimado span:nth-child(6)
+        {
+            left: 85%;
+
+            animation-duration: 7s;
+        }
+
+        #fondoAnimado span:nth-child(7)
+        {
+            left: 35%;
+
+            animation-duration: 11s;
+        }
+
+        #fondoAnimado span:nth-child(8)
+        {
+            left: 65%;
+
+            animation-duration: 9s;
+        }
+
+
+        /* =========================
+           VIDEO
+           ========================= */
+
+        #videoFondo
+        {
+            position: fixed;
+
+            inset: 0;
+
+            width: 100vw;
+
+            height: 100vh;
+
+            object-fit: cover;
+
+            object-position: center;
+
+            z-index: -3;
+
+            filter:
+                brightness(0.7);
+
+            display: none;
+        }
+
+
+        /* =========================
+           CAPA DEL VIDEO
+           ========================= */
+
+        #capaFondo
+        {
+            position: fixed;
+
+            inset: 0;
+
+            width: 100vw;
+
+            height: 100vh;
+
+            background-color:
+                rgba(
+                    255,
+                    182,
+                    193,
+                    0.5
+                );
+
+            z-index: -2;
+        }
+
+
+        /* =========================
+           IMAGEN DEL MENÚ
+           ========================= */
+
+        #imagenMenu
+        {
+            position: fixed;
+
+            top: 0;
+
+            left: 0;
+
+            width: 100vw;
+
+            height: 100vh;
+
+            object-fit: cover;
+
+            object-position: center;
+
+            z-index: -3;
+
+            display: none;
+        }
+
+
+        /* =========================
+           CARTA / SOBRE
+           ========================= */
+
+        #carta
+        {
+            display: none;
+
+            position: relative;
+
+            width: 600px;
+
+            max-width: 90%;
+
+            height: 500px;
+
+            z-index: 5;
+        }
+
+
+        /* =========================
+           SOBRE
+           ========================= */
+
+        #sobre
+        {
+            position: absolute;
+
+            left: 50%;
+
+            bottom: 20px;
+
+            transform:
+                translateX(-50%);
+
+            width: 420px;
+
+            height: 270px;
+
+            max-width: 90vw;
+
+            background-color:
+                #e89aaa;
+
+            border-radius: 8px;
+
+            box-shadow:
+                0 8px 25px
+                rgba(
+                    0,
+                    0,
+                    0,
+                    0.3
+                );
+
+            z-index: 2;
+        }
+
+
+        /* =========================
+           PARTE TRASERA DEL SOBRE
+           ========================= */
+
+        #parteTrasera
+        {
+            position: absolute;
+
+            left: 0;
+
+            bottom: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            background-color:
+                #e89aaa;
+
+            border-radius: 8px;
+
+            z-index: 1;
+        }
+
+
+        /* =========================
+           SOLAPA DEL SOBRE
+           ========================= */
+
+        #solapa
+        {
+            position: absolute;
+
+            top: 0;
+
+            left: 0;
+
+            width: 0;
+
+            height: 0;
+
+            border-left:
+                210px solid transparent;
+
+            border-right:
+                210px solid transparent;
+
+            border-top:
+                145px solid #d87991;
+
+            transform-origin: top center;
+
+            z-index: 5;
+
+            transition:
+                transform 1s ease;
+        }
+
+
+        /* =========================
+           PARTE DELANTERA DEL SOBRE
+           ========================= */
+
+        #parteDelantera
+        {
+            position: absolute;
+
+            left: 0;
+
+            bottom: 0;
+
+            width: 100%;
+
+            height: 55%;
+
+            background-color:
+                #d97991;
+
+            clip-path:
+                polygon(
+                    0 0,
+                    50% 60%,
+                    100% 0,
+                    100% 100%,
+                    0 100%
+                );
+
+            z-index: 4;
+        }
+
+
+        /* =========================
+           PAPEL
+           ========================= */
+
+        #papel
+        {
+            position: absolute;
+
+            left: 50%;
+
+            bottom: 35px;
+
+            transform:
+                translateX(-50%)
+                translateY(0);
+
+            width: 360px;
+
+            height: 330px;
+
+            max-width: 80vw;
+
+            background-color:
+                #fffdf4;
+
+            border-radius: 4px;
+
+            box-shadow:
+                0 4px 15px
+                rgba(
+                    0,
+                    0,
+                    0,
+                    0.25
+                );
+
+            z-index: 3;
+
+            padding: 25px;
+
+            box-sizing: border-box;
+
+            opacity: 0;
+
+            transition:
+                transform 1.5s ease,
+                opacity 0.5s ease;
+        }
+
+
+        /* =========================
+           PAPEL SALIENDO
+           ========================= */
+
+        #carta.abierta #papel
+        {
+            opacity: 1;
+
+            transform:
+                translateX(-50%)
+                translateY(-150px);
+        }
+
+
+        /* =========================
+           ABRIR SOLAPA
+           ========================= */
+
+        #carta.abierta #solapa
+        {
+            transform:
+                rotateX(180deg);
+
+            z-index: 1;
+        }
+
+
+        /* =========================
+           TEXTO DEL PAPEL
+           ========================= */
+
+        #papel h2
+        {
+            color: deeppink;
+
+            font-family:
+                Georgia,
+                "Times New Roman",
+                serif;
+
+            margin-top: 0;
+
+            font-size: 24px;
+        }
+
+        #textoCarta
+        {
+            color: #4a3525;
+
+            font-size: 18px;
+
+            line-height: 1.5;
+
+            text-align: left;
+
+            margin: 0;
+
+            overflow-y: auto;
+
+            max-height: 220px;
+        }
+
+
+        /* =========================
+           BOTÓN VOLVER CARTA
+           ========================= */
+
+        #botonVolver
+        {
+            position: absolute;
+
+            left: 50%;
+
+            bottom: 15px;
+
+            transform:
+                translateX(-50%);
+
+            z-index: 10;
+
+            font-size: 18px;
+
+            padding: 10px 20px;
+
+            display: none;
+        }
+
+
+        /* =========================
+           SOBRE CERRADO
+           ========================= */
+
+        #carta:not(.abierta)
+        {
+            animation:
+                aparecerSobre 0.8s ease;
+        }
+
+        @keyframes aparecerSobre
+        {
+            from
+            {
+                opacity: 0;
+
+                transform:
+                    translateY(30px);
+            }
+
+            to
+            {
+                opacity: 1;
+
+                transform:
+                    translateY(0);
+            }
+        }
+
+
+        /* =========================
+           BOTÓN ABRIR
+           ========================= */
+
+        #botonAbrirSobre
+        {
+            position: absolute;
+
+            left: 50%;
+
+            bottom: 0;
+
+            transform:
+                translateX(-50%);
+
+            z-index: 10;
+
+            font-size: 18px;
+
+            padding:
+                10px 20px;
+        }
+
+
+        /* =========================
+           JUEGO CAJA FUERTE
+           ========================= */
+
+        #juegoCaja
+        {
+            display: none;
+
+            background-color: white;
+
+            padding: 25px;
+
+            border-radius: 20px;
+
+            box-shadow:
+                0 4px 16px gray;
+
+            width: 80%;
+
+            max-width: 500px;
+
+            box-sizing: border-box;
+
+            z-index: 5;
+        }
+
+
+        #juegoCaja h2
+        {
+            color: deeppink;
+
+            font-family:
+                Georgia,
+                "Times New Roman",
+                serif;
+
+            margin-top: 0;
+        }
+
+
+        #imagenPregunta
+        {
+            width: 100%;
+
+            max-width: 350px;
+
+            height: 180px;
+
+            object-fit: cover;
+
+            border-radius: 12px;
+
+            margin-bottom: 15px;
+        }
+
+
+        #pregunta
+        {
+            color: #4a3525;
+
+            font-size: 20px;
+
+            font-weight: bold;
+
+            margin:
+                10px 0 20px;
+        }
+
+
+        #opciones button
+        {
+            display: block;
+
+            width: 100%;
+
+            margin-top: 10px;
+
+            font-size: 17px;
+
+            padding: 12px;
+
+            transition:
+                background-color 0.3s ease,
+                transform 0.2s ease;
+        }
+
+
+        /* =========================
+           RESPUESTA CORRECTA
+           ========================= */
+
+        #opciones button.correcta
+        {
+            background-color:
+                #4caf50;
+
+            color: white;
+
+            transform:
+                scale(1.03);
+        }
+
+
+        /* =========================
+           RESPUESTA INCORRECTA
+           ========================= */
+
+        #opciones button.incorrecta
+        {
+            background-color:
+                #e74c3c;
+
+            color: white;
+        }
+
+
+        /* =========================
+           EXPLICACIÓN
+           ========================= */
+
+        #explicacion
+        {
+            display: none;
+
+            background-color:
+                #fff3f7;
+
+            border-radius: 12px;
+
+            padding: 15px;
+
+            margin-top: 20px;
+
+            text-align: left;
+
+            border:
+                2px solid
+                #f3a6bc;
+        }
+
+
+        #explicacion h3
+        {
+            color: deeppink;
+
+            margin:
+                0 0 8px;
+        }
+
+
+        #textoExplicacion
+        {
+            color: #4a3525;
+
+            font-size: 16px;
+
+            line-height: 1.4;
+
+            margin: 0;
+        }
+
+
+        /* =========================
+           BOTÓN SIGUIENTE
+           ========================= */
+
+        #botonSiguientePregunta
+        {
+            display: none;
+
+            margin-top: 15px;
+
+            font-size: 18px;
+
+            padding:
+                10px 25px;
+        }
+
+
+        /* =========================
+           BOTÓN VOLVER JUEGO
+           ========================= */
+
+        #botonVolverJuego
+        {
+            margin-top: 20px;
+
+            font-size: 17px;
+
+            padding:
+                10px 20px;
+        }
+
+
+        /* =========================
+           CELULAR
+           ========================= */
+
+        @media(max-width: 600px)
+        {
+            #contador
+            {
+                width: 90%;
+
+                font-size: 18px;
+
+                padding: 16px;
+            }
+
+
+            #carta
+            {
+                width: 100%;
+
+                height: 470px;
+            }
+
+
+            #sobre
+            {
+                width: 320px;
+
+                height: 210px;
+
+                bottom: 90px;
+            }
+
+
+            #solapa
+            {
+                border-left-width:
+                    160px;
+
+                border-right-width:
+                    160px;
+
+                border-top-width:
+                    110px;
+            }
+
+
+            #papel
+            {
+                width: 280px;
+
+                height: 300px;
+
+                padding: 20px;
+            }
+
+
+            #carta.abierta #papel
+            {
+                transform:
+                    translateX(-50%)
+                    translateY(-120px);
+            }
+
+
+            #papel h2
+            {
+                font-size: 21px;
+            }
+
+
+            #textoCarta
+            {
+                font-size: 16px;
+
+                max-height: 205px;
+            }
+
+
+            /* =========================
+               JUEGO EN CELULAR
+               ========================= */
+
+            #juegoCaja
+            {
+                width: 90%;
+
+                padding: 20px;
+            }
+
+
+            #imagenPregunta
+            {
+                height: 160px;
+            }
+
+
+            #pregunta
+            {
+                font-size: 18px;
+            }
+
+
+            #opciones button
+            {
+                font-size: 16px;
+
+                padding: 10px;
+            }
+
+
+            #explicacion
+            {
+                padding: 12px;
+            }
+
+
+            #textoExplicacion
+            {
+                font-size: 15px;
+            }
+
+
+            #botonSiguientePregunta
+            {
+                font-size: 16px;
+            }
+        }
+
+    </style>
+
 </head>
 
+
 <body>
-    <header>
-        <h1>FACTIBLE</h1>
-    </header>
-
-    <nav>
-        <a href="#inicio">
-            <img src="casa.png" alt="Inicio"> Inicio
-        </a> |
-        <a href="#productos">
-            <img src="productos.png" alt="Productos"> Productos
-        </a> |
-        <a href="#contacto">
-            <img src="contacto.png" alt="Contacto"> Contacto
-        </a> |
-        <a href="#carrito">
-            <img src="carrito.png" alt="Acerca de nosotros"> carrito
-        </a>
-        |
-        <a id="loginImg">
-            <img src="login.png" alt="Login" id="loginImg" class="login-icon"> Cuenta <!-- Imagen para abrir el login -->
-        </a>
-
-        <div class="login-container">
-            <div class="login-form" id="loginForm" style="display: none;">
-                <form action="login.php" method="post">
-                    <label for="usuario">Usuario:</label>
-                    <input type="text" id="usuario" name="usuario" required>
-                    <br>
-                    <label for="contrasena">Contraseña:</label>
-                    <input type="password" id="contrasena" name="contrasena" required>
-                    <br>
-                    <input type="submit" value="Iniciar sesión">
-                </form>
-                <p>¿No tienes una cuenta? <a href="#" onclick="abrirRegistro()">Regístrate aquí</a>.</p>
-            </div>
-        </div>
-
-        <div id="registroModal" class="modal" style="display: none;">
-            <div class="modal-content">
-                <span class="close" onclick="cerrarRegistro()">&times;</span>
-                <h2>Registro</h2>
-                <form action="registro.php" method="post">
-                    <label for="nombre_reg">Nombre:</label>
-                    <input type="text" id="nombre_reg" name="nombre_reg" required>
-                    <br>
-                    <label for="email_reg">Email:</label>
-                    <input type="email" id="email_reg" name="email_reg" required>
-                    <br>
-                    <label for="usuario_reg">Usuario:</label>
-                    <input type="text" id="usuario_reg" name="usuario_reg" required>
-                    <br>
-                    <label for="contrasena_reg">Contraseña:</label>
-                    <input type="password" id="contrasena_reg" name="contrasena_reg" required>
-                    <br>
-                    <input type="submit" value="Registrarse">
-                </form>
-            </div>
-        </div>
-    </nav>
-
-    <section id="inicio" class="inicio-background">
-        <div class="overlay"></div>
-        <div class="inicio-texto">
-            <h2>Bienvenido a Factible</h2>
-            <p>Descubre nuestros productos de alta calidad.</p>
-        </div>
-    </section>
-
-    <section id="productos">
-<div class="product-card" id="product1">
-    <img src="mesa.jpg" alt="Producto 1">
-    <h3>Mesa</h3>
-    <p>Añade un toque de elegancia y calidez a tu hogar con nuestra encantadora Mesa Redonda de Madera Blanca.</p>
-    <span class="precio">$170.000</span> 
-    <button onclick="window.location.href='mesa.html'">Ver Detalles</button>
-    <button onclick="agregarAlCarrito('Mesa', 170000)">Agregar al Carrito</button>
-</div>
-
-<!-- Modifica el botón Ver Detalles para las Ollas -->
-<div class="product-card" id="product2">
-    <img src="ollas.jpg" alt="Producto 1">
-    <h3>Ollas</h3>
-    <p>Descubre la excelencia culinaria con nuestras Ollas de Alta Calidad, diseñadas para elevar tu experiencia en la cocina.</p>
-    <span class="precio">$72.000</span> 
-    <button onclick="window.location.href='ollas.html'">Ver Detalles</button>
-    <button onclick="agregarAlCarrito('Ollas', 72000)">Agregar al Carrito</button>
-</div>
 
 
-        <div class="product-card" id="product3">
-            <img src="heladera.jpg" alt="Producto 1">
-            <h3>Heladera</h3>
-            <p>Transforma tu hogar con nuestra Heladera de Alta Eficiencia Energética, la combinación perfecta de estilo y rendimiento.</p>
-            <span class="precio">$300.000</span> 
-            <button onclick="window.location.href='heladera.html'">Ver Detalles</button>
-            <button onclick="agregarAlCarrito('Heladera', 300000)">Agregar al Carrito</button>
-        </div>
+    <!-- =========================
+         VIDEO
+         ========================= -->
 
-        <div class="product-card" id="product4">
-            <img src="puerta.jpg" alt="Producto 1">
-            <h3>Puerta</h3>
-            <p>Añade un toque de elegancia y calidez a tu hogar con nuestra encantadora Mesa Redonda de Madera Blanca.</p>
-            <span class="precio">$50.000</span> 
-            <button onclick="window.location.href='puerta.html'">Ver Detalles</button>
-            <button onclick="agregarAlCarrito('Puerta', 50000)">Agregar al Carrito</button>
-        </div>
+    <video
+        id="videoFondo"
+        autoplay
+        muted
+        playsinline
+        preload="auto"
+    >
 
-        <div class="product-card" id="product5">
-            <img src="taladro.jpg" alt="Producto 1">
-            <h3>Taladro</h3>
-            <p>Experimenta la potencia en tus manos con nuestro Taladro Eléctrico de Alto Rendimiento.</p>
-            <span class="precio">$70.000</span> 
-            <button onclick="window.location.href='taladro.html'">Ver Detalles</button>
-            <button onclick="agregarAlCarrito('Taladro', 70000)">Agregar al Carrito</button>
-        </div>
+        <source
+            src="fondo.mp4"
+            type="video/mp4"
+        >
 
-        <div class="product-card" id="product6">
-            <img src="neumaticos.jpg" alt="Producto 1">
-            <h3>Neumaticos</h3>
-            <p>Diseñados para ofrecer un agarre excepcional en todas las condiciones, estos neumáticos garantizan un viaje suave y seguro.</p>
-            <span class="precio">$140.000</span> 
-            <button onclick="window.location.href='neumaticos.html'">Ver Detalles</button>
-            <button onclick="agregarAlCarrito('Neumaticos', 140000)">Agregar al Carrito</button>
-        </div>
+    </video>
 
-    </section>
 
-    <section id="galeria">
-        <h2>PROMOCIONES</h2>
-        <div class="imagen-horizontal">
-            <img src="silla gamer.jpg" alt="Imagen 1">
-        </div>
-        <div class="imagen-horizontal">
-            <img src="lavarropas.jpg" alt="Imagen 2">
-        </div>
-        <div class="imagen-horizontal">
-            <img src="jardineria.jpg" alt="Imagen 3">
-        </div>
-    </section>
+    <!-- =========================
+         CAPA
+         ========================= -->
 
-    <section id="carrito">
-        <h2>Carrito de Compras</h2>
-        <ul id="carritoLista">
-        </ul>
-        <p>Total: $<span id="totalCarrito">0.00</span></p>
-        <button onclick="realizarCompra()">Realizar Compra</button>
-    </section>
+    <div id="capaFondo"></div>
 
-    <section id="contacto">
-        <h2>Contacto</h2>
-        <p>¿Tienes preguntas? ¡Contáctanos!</p>
-        <form action="login.php" method="post">
-            <label for="nombre">Nombre:</label>
-            <input type="text" id="nombre" name="nombre" required>
-            <br>
-            <label for="email">Email:</label>
-            <input type="email" id="email" name="email" required>
-            <br>
-            <label for="mensaje">Mensaje:</label>
-            <textarea id="mensaje" name="mensaje" required></textarea>
-            <br>
-            <input type="submit" value="Enviar">
-        </form>
-    </section>
 
-    <div id="registroModal" class="modal">
-        <div class="modal-content">
-            <span class="close" id="closeRegistro">&times;</span>
-            <h2>Registro</h2>
-            <form action="registro.php" method="post">
-                <label for="nombre_reg">Nombre:</label>
-                <input type="text" id="nombre_reg" name="nombre_reg" required>
-                <br>
-                <label for="email_reg">Email:</label>
-                <input type="email" id="email_reg" name="email_reg" required>
-                <br>
-                <label for="usuario_reg">Usuario:</label>
-                <input type="text" id="usuario_reg" name="usuario_reg" required>
-                <br>
-                <label for="contrasena_reg">Contraseña:</label>
-                <input type="password" id="contrasena_reg" name="contrasena_reg" required>
-                <br>
-                <input type="submit" value="Registrarse">
-            </form>
-        </div>
+    <!-- =========================
+         IMAGEN MENÚ
+         ========================= -->
+
+    <img
+        id="imagenMenu"
+        src="fondoMenu.png"
+    >
+
+
+    <!-- =========================
+         FONDO ANIMADO
+         ========================= -->
+
+    <div id="fondoAnimado">
+
+        <span>💗</span>
+        <span>✨</span>
+        <span>💕</span>
+        <span>🌸</span>
+
+        <span>💗</span>
+        <span>✨</span>
+        <span>💕</span>
+        <span>🌸</span>
+
     </div>
 
-    <div id="carritoIconoContainer">
-        <img id="carritoIcono" src="carrito.png" alt="Carrito de Compras" onclick="irAlCarrito()">
+
+    <!-- =========================
+         MENÚ
+         ========================= -->
+
+    <div id="menu">
+
+        <h2>
+            ¿Por dónde querés empezar? 💗
+        </h2>
+
+
+        <button id="botonMenuCarta">
+
+            💌 Carta
+
+        </button>
+
+
+        <button id="botonMenuCaja">
+
+            🔐 Juego de la Caja fuerte
+
+        </button>
+
     </div>
 
-</body>
 
-</html>
+    <!-- =========================
+         JUEGO CAJA FUERTE
+         ========================= -->
+
+    <div id="juegoCaja">
+
+        <h2>
+            🔐 Caja fuerte
+        </h2>
+
+
+        <img
+            id="imagenPregunta"
+            src="pregunta1.png"
+        >
+
+
+        <p id="pregunta">
+
+            Pregunta
+
+        </p>
+
+
+        <div id="opciones">
+
+            <button id="opcionA"></button>
+
+            <button id="opcionB"></button>
+
+            <button id="opcionC"></button>
+
+            <button id="opcionD"></button>
+
+        </div>
+
+
+        <!-- =========================
+             EXPLICACIÓN
+             ========================= -->
+
+        <div id="explicacion">
+
+            <h3>
+                💡 ¿Por qué?
+            </h3>
+
+            <p id="textoExplicacion"></p>
+
+        </div>
+
+
+        <!-- =========================
+             SIGUIENTE
+             ========================= -->
+
+        <button id="botonSiguientePregunta">
+
+            Siguiente →
+
+        </button>
+
+
+        <!-- =========================
+             VOLVER
+             ========================= -->
+
+        <button id="botonVolverJuego">
+
+            Volver al menú
+
+        </button>
+
+    </div>
+
+
+    <!-- =========================
+         CARTA
+         ========================= -->
+
+    <div id="carta">
+
+
+        <!-- PAPEL -->
+
+        <div id="papel">
+
+            <h2>
+                💌 Para vos
+            </h2>
+
+            <p id="textoCarta"></p>
+
+        </div>
+
+
+        <!-- SOBRE -->
+
+        <div id="sobre">
+
+
+            <div id="parteTrasera"></div>
+
+
+            <div id="solapa"></div>
+
+
+            <div id="parteDelantera"></div>
+
+        </div>
+
+
+        <!-- BOTÓN -->
+
+        <button id="botonAbrirSobre">
+
+            Abrir carta 💗
+
+        </button>
+
+
+        <button id="botonVolver">
+
+            Volver al menú
+
+        </button>
+
+
+    </div>
+
+
+    <!-- =========================
+         CONTROLES DE MÚSICA
+         ========================= -->
+
+    <div id="controlesMusica">
+
+        <p id="tituloMusica">
+
+            🎵 Música
+
+        </p>
+
+
+        <div id="botonesMusica">
+
+            <button id="botonAnterior">
+
+                ⏮
+
+            </button>
+
+
+            <button id="botonMusica">
+
+                ▶
+
+            </button>
+
+
+            <button id="botonPausa">
+
+                ⏸
+
+            </button>
+
+
+            <button id="botonSiguiente">
+
+                ⏭
+
+            </button>
+
+        </div>
+
+
+        <label for="volumen">
+
+            Volumen 🔊
+
+        </label>
+
+
+        <input
+            id="volumen"
+            type="range"
+            min="0"
+            max="1"
+            step="0.1"
+            value="0.5"
+        >
+
+    </div>
+
+
+    <!-- =========================
+         AUDIO
+         ========================= -->
+
+    <audio id="musica"></audio>
+
+
+    <!-- =========================
+         CONTADOR
+         ========================= -->
+
+    <p id="contador">
+
+        <span id="mensajeContador"></span>
+
+        <span id="tiempoContador"></span>
+
+    </p>
+
+
     <script>
-        const loginImg = document.getElementById('loginImg');
-        const loginForm = document.getElementById('loginForm');
-        const registroBtn = document.getElementById('registroBtn');
-        const registroModal = document.getElementById('registroModal');
-        const closeRegistro = document.getElementById('closeRegistro');
-        const openRegistro = document.getElementById('openRegistro');
 
-        loginImg.addEventListener('click', () => {
-            if (loginForm.style.display === 'none') {
-                loginForm.style.display = 'block';
-                registroModal.style.display = 'none'; 
-            } else {
-                loginForm.style.display = 'none';
+
+        /* =========================
+           FECHA
+           ========================= */
+
+        const fechaCumple =
+            new Date(
+                "2026-08-21T17:33:00-03:00"
+            );
+
+
+        const modoPrueba = false;
+
+        const probarMenu = false;
+
+
+        /* =========================
+           ELEMENTOS
+           ========================= */
+
+        const botonMusica =
+            document.getElementById(
+                "botonMusica"
+            );
+
+
+        const musica =
+            document.getElementById(
+                "musica"
+            );
+
+
+        const botonPausa =
+            document.getElementById(
+                "botonPausa"
+            );
+
+
+        const volumen =
+            document.getElementById(
+                "volumen"
+            );
+
+
+        const menu =
+            document.getElementById(
+                "menu"
+            );
+
+
+        const carta =
+            document.getElementById(
+                "carta"
+            );
+
+
+        const juegoCaja =
+            document.getElementById(
+                "juegoCaja"
+            );
+
+
+        const botonMenuCarta =
+            document.getElementById(
+                "botonMenuCarta"
+            );
+
+
+        const botonMenuCaja =
+            document.getElementById(
+                "botonMenuCaja"
+            );
+
+
+        const botonAbrirSobre =
+            document.getElementById(
+                "botonAbrirSobre"
+            );
+
+
+        const botonVolver =
+            document.getElementById(
+                "botonVolver"
+            );
+
+
+        const botonVolverJuego =
+            document.getElementById(
+                "botonVolverJuego"
+            );
+
+
+        const papel =
+            document.getElementById(
+                "papel"
+            );
+
+
+        const textoCarta =
+            document.getElementById(
+                "textoCarta"
+            );
+
+
+        const contador =
+            document.getElementById(
+                "contador"
+            );
+
+
+        const mensajeContador =
+            document.getElementById(
+                "mensajeContador"
+            );
+
+
+        const tiempoContador =
+            document.getElementById(
+                "tiempoContador"
+            );
+
+
+        const fondoAnimado =
+            document.getElementById(
+                "fondoAnimado"
+            );
+
+
+        const videoFondo =
+            document.getElementById(
+                "videoFondo"
+            );
+
+
+        const capaFondo =
+            document.getElementById(
+                "capaFondo"
+            );
+
+
+        const imagenMenu =
+            document.getElementById(
+                "imagenMenu"
+            );
+
+
+        const botonAnterior =
+            document.getElementById(
+                "botonAnterior"
+            );
+
+
+        const botonSiguiente =
+            document.getElementById(
+                "botonSiguiente"
+            );
+
+
+        const tituloMusica =
+            document.getElementById(
+                "tituloMusica"
+            );
+
+
+        const imagenPregunta =
+            document.getElementById(
+                "imagenPregunta"
+            );
+
+
+        const pregunta =
+            document.getElementById(
+                "pregunta"
+            );
+
+
+        const opcionA =
+            document.getElementById(
+                "opcionA"
+            );
+
+
+        const opcionB =
+            document.getElementById(
+                "opcionB"
+            );
+
+
+        const opcionC =
+            document.getElementById(
+                "opcionC"
+            );
+
+
+        const opcionD =
+            document.getElementById(
+                "opcionD"
+            );
+
+
+        const explicacion =
+            document.getElementById(
+                "explicacion"
+            );
+
+
+        const textoExplicacion =
+            document.getElementById(
+                "textoExplicacion"
+            );
+
+
+        const botonSiguientePregunta =
+            document.getElementById(
+                "botonSiguientePregunta"
+            );
+
+
+        /* =========================
+           TEXTOS
+           ========================= */
+
+        const textoReal =
+            "Eugenia, hoy es tu cumpleaños y espero que estas palabras alcancen por lo menos a reflejar lo mucho que te quiero. Gracias por siempre estar, por todos tus regalos y por los momentos lindos que generas.";
+
+
+        /* =========================
+           PREGUNTAS
+           ========================= */
+
+        const preguntas =
+        [
+            {
+                imagen:
+                    "pregunta1.png",
+
+                pregunta:
+                    "¿Pregunta número uno?",
+
+                opciones:
+                [
+                    "Respuesta A",
+                    "Respuesta B",
+                    "Respuesta C",
+                    "Respuesta D"
+                ],
+
+                correcta: 1,
+
+                explicacion:
+                    "La respuesta correcta es la B porque esta opción representa correctamente lo que estamos buscando. 💗"
+            },
+
+
+            {
+                imagen:
+                    "pregunta2.png",
+
+                pregunta:
+                    "¿Pregunta número dos?",
+
+                opciones:
+                [
+                    "Respuesta A",
+                    "Respuesta B",
+                    "Respuesta C",
+                    "Respuesta D"
+                ],
+
+                correcta: 3,
+
+                explicacion:
+                    "La respuesta correcta es la D porque es la opción que coincide con la información de esta pregunta. ✨"
+            },
+
+
+            {
+                imagen:
+                    "pregunta3.png",
+
+                pregunta:
+                    "¿Pregunta número tres?",
+
+                opciones:
+                [
+                    "Respuesta A",
+                    "Respuesta B",
+                    "Respuesta C",
+                    "Respuesta D"
+                ],
+
+                correcta: 0,
+
+                explicacion:
+                    "La respuesta correcta es la A porque es la opción que corresponde con la situación planteada. 💕"
             }
-        });
+        ];
 
-        registroBtn.addEventListener('click', () => {
-            registroModal.style.display = 'block';
-        });
 
-        closeRegistro.addEventListener('click', () => {
-            registroModal.style.display = 'none';
-        });
+        /* =========================
+           CANCIONES
+           ========================= */
 
-        openRegistro.addEventListener('click', () => {
-            registroModal.style.display = 'block';
-        });
+        const canciones =
+        [
+            "musica3.mp3",
+            "musica1.mp3",
+            "musica2.mp3",
+            "musica.mp3"
+        ];
 
-        window.addEventListener('click', (event) => {
-            if (event.target === registroModal) {
-                registroModal.style.display = 'none';
+
+        /* =========================
+           ESTADO
+           ========================= */
+
+        let indiceCancion = 0;
+
+        let indicePregunta = 0;
+
+        let posicion = 0;
+
+        let pantalla = "menu";
+
+        let ahoraOficial;
+
+        let momentoConsulta;
+
+
+        /* =========================
+           MÚSICA INICIAL
+           ========================= */
+
+        musica.volume =
+            volumen.value;
+
+
+        musica.src =
+            canciones[indiceCancion];
+
+
+        /* =========================
+           OBTENER HORA
+           ========================= */
+
+        async function obtenerHora()
+        {
+            const respuesta =
+                await fetch(
+                    "https://timeapi.io/api/time/current/zone?timeZone=America/Argentina/Buenos_Aires"
+                );
+
+
+            const datos =
+                await respuesta.json();
+
+
+            ahoraOficial =
+                new Date(
+                    datos.dateTime
+                );
+
+
+            momentoConsulta =
+                Date.now();
+        }
+
+
+        /* =========================
+           CONTADOR
+           ========================= */
+
+        function actualizarContador()
+        {
+            const tiempoTranscurrido =
+                Date.now()
+                - momentoConsulta;
+
+
+            const ahora =
+                new Date(
+                    ahoraOficial.getTime()
+                    + tiempoTranscurrido
+                );
+
+
+            const diferencia =
+                fechaCumple - ahora;
+
+
+            /* =========================
+               MODO PRUEBA
+               ========================= */
+
+            if(
+                probarMenu
+                ||
+                modoPrueba
+            )
+            {
+                if(
+                    pantalla
+                    ==
+                    "menu"
+                )
+                {
+                    menu.style.display =
+                        "block";
+
+                    carta.style.display =
+                        "none";
+
+                    juegoCaja.style.display =
+                        "none";
+
+                    contador.style.display =
+                        "none";
+
+                    fondoAnimado.style.display =
+                        "block";
+
+                    videoFondo.style.display =
+                        "none";
+
+                    capaFondo.style.display =
+                        "none";
+
+                    elegirImagenMenu();
+
+                    imagenMenu.style.display =
+                        "block";
+                }
+
+
+                return;
             }
-        });
 
-        function abrirRegistro() {
-            var registroModal = document.getElementById('registroModal');
-            registroModal.style.display = 'block';
+
+            /* =========================
+               TODAVÍA NO LLEGÓ
+               ========================= */
+
+            if(diferencia > 0)
+            {
+                if(
+                    pantalla
+                    ==
+                    "menu"
+                )
+                {
+                    menu.style.display =
+                        "none";
+
+                    carta.style.display =
+                        "none";
+
+                    juegoCaja.style.display =
+                        "none";
+
+                    contador.style.display =
+                        "block";
+                }
+
+
+                if(
+                    pantalla
+                    ==
+                    "carta"
+                )
+                {
+                    menu.style.display =
+                        "none";
+
+                    carta.style.display =
+                        "block";
+
+                    juegoCaja.style.display =
+                        "none";
+
+                    contador.style.display =
+                        "none";
+                }
+
+
+                if(
+                    pantalla
+                    ==
+                    "juego"
+                )
+                {
+                    menu.style.display =
+                        "none";
+
+                    carta.style.display =
+                        "none";
+
+                    juegoCaja.style.display =
+                        "block";
+
+                    contador.style.display =
+                        "none";
+                }
+
+
+                fondoAnimado.style.display =
+                    "block";
+
+                videoFondo.style.display =
+                    "block";
+
+                capaFondo.style.display =
+                    "block";
+
+                imagenMenu.style.display =
+                    "none";
+
+                tituloMusica.textContent =
+                    "¿Querés escuchar música mientras esperás?";
+            }
+
+
+            /* =========================
+               YA LLEGÓ
+               ========================= */
+
+            else
+            {
+                if(
+                    pantalla
+                    ==
+                    "menu"
+                )
+                {
+                    menu.style.display =
+                        "block";
+
+                    carta.style.display =
+                        "none";
+
+                    juegoCaja.style.display =
+                        "none";
+
+                    contador.style.display =
+                        "none";
+
+                    fondoAnimado.style.display =
+                        "none";
+
+                    videoFondo.style.display =
+                        "none";
+
+                    capaFondo.style.display =
+                        "none";
+
+                    elegirImagenMenu();
+
+                    imagenMenu.style.display =
+                        "block";
+
+                    musica.style.display =
+                        "none";
+
+                    tituloMusica.textContent =
+                        "🎵 Música";
+                }
+
+
+                if(
+                    pantalla
+                    ==
+                    "carta"
+                )
+                {
+                    menu.style.display =
+                        "none";
+
+                    carta.style.display =
+                        "block";
+
+                    juegoCaja.style.display =
+                        "none";
+
+                    contador.style.display =
+                        "none";
+
+                    fondoAnimado.style.display =
+                        "none";
+
+                    videoFondo.style.display =
+                        "none";
+
+                    capaFondo.style.display =
+                        "none";
+
+                    elegirImagenMenu();
+
+                    imagenMenu.style.display =
+                        "block";
+
+                    musica.style.display =
+                        "none";
+                }
+
+
+                if(
+                    pantalla
+                    ==
+                    "juego"
+                )
+                {
+                    menu.style.display =
+                        "none";
+
+                    carta.style.display =
+                        "none";
+
+                    juegoCaja.style.display =
+                        "block";
+
+                    contador.style.display =
+                        "none";
+
+                    fondoAnimado.style.display =
+                        "none";
+
+                    videoFondo.style.display =
+                        "none";
+
+                    capaFondo.style.display =
+                        "none";
+
+                    elegirImagenMenu();
+
+                    imagenMenu.style.display =
+                        "block";
+
+                    musica.style.display =
+                        "none";
+                }
+
+
+                return;
+            }
+
+
+            /* =========================
+               CALCULAR TIEMPO
+               ========================= */
+
+            const segundos =
+                diferencia / 1000;
+
+
+            const segundosEnteros =
+                Math.floor(
+                    segundos
+                );
+
+
+            const diasEnteros =
+                Math.floor(
+                    segundosEnteros
+                    / 86400
+                );
+
+
+            const segundosRestantes =
+                segundosEnteros
+                % 86400;
+
+
+            const horasEnteras =
+                Math.floor(
+                    segundosRestantes
+                    / 3600
+                );
+
+
+            const segundosDespuesDeHoras =
+                segundosRestantes
+                % 3600;
+
+
+            const minutosEnteros =
+                Math.floor(
+                    segundosDespuesDeHoras
+                    / 60
+                );
+
+
+            const segundosEnterosRestantes =
+                segundosDespuesDeHoras
+                % 60;
+
+
+            const diasTexto =
+                String(
+                    diasEnteros
+                ).padStart(
+                    2,
+                    "0"
+                );
+
+
+            const horasTexto =
+                String(
+                    horasEnteras
+                ).padStart(
+                    2,
+                    "0"
+                );
+
+
+            const minutosTexto =
+                String(
+                    minutosEnteros
+                ).padStart(
+                    2,
+                    "0"
+                );
+
+
+            const segundosTexto =
+                String(
+                    segundosEnterosRestantes
+                ).padStart(
+                    2,
+                    "0"
+                );
+
+
+            mensajeContador.textContent =
+                "¡Falta poco para tu sorpresa!";
+
+
+            tiempoContador.textContent =
+                diasTexto
+                + " días, "
+                + horasTexto
+                + " horas, "
+                + minutosTexto
+                + " minutos y "
+                + segundosTexto
+                + " segundos";
         }
 
-        function cerrarRegistro() {
-            var registroModal = document.getElementById('registroModal');
-            registroModal.style.display = 'none';
+
+        /* =========================
+           INICIAR RELOJ
+           ========================= */
+
+        obtenerHora()
+        .then(
+            function()
+            {
+                actualizarContador();
+
+
+                setInterval(
+                    actualizarContador,
+                    1000
+                );
+
+
+                setInterval(
+                    function()
+                    {
+                        obtenerHora();
+                    },
+                    60000
+                );
+            }
+        );
+
+
+        /* =========================
+           ENTRAR A CARTA
+           ========================= */
+
+        botonMenuCarta.addEventListener(
+            "click",
+            function()
+            {
+                pantalla =
+                    "carta";
+
+
+                menu.style.display =
+                    "none";
+
+
+                juegoCaja.style.display =
+                    "none";
+
+
+                contador.style.display =
+                    "none";
+
+
+                carta.style.display =
+                    "block";
+
+
+                imagenMenu.style.display =
+                    "block";
+
+
+                elegirImagenMenu();
+
+
+                carta.classList.remove(
+                    "abierta"
+                );
+
+
+                botonAbrirSobre.style.display =
+                    "block";
+
+
+                botonVolver.style.display =
+                    "none";
+
+
+                textoCarta.textContent =
+                    "";
+
+
+                posicion = 0;
+            }
+        );
+
+
+        /* =========================
+           ABRIR SOBRE
+           ========================= */
+
+        botonAbrirSobre.addEventListener(
+            "click",
+            function()
+            {
+                botonAbrirSobre.style.display =
+                    "none";
+
+
+                carta.classList.add(
+                    "abierta"
+                );
+
+
+                setTimeout(
+                    escribirCarta,
+                    1500
+                );
+            }
+        );
+
+
+        /* =========================
+           ESCRIBIR CARTA
+           ========================= */
+
+        function escribirCarta()
+        {
+            if(
+                posicion
+                <
+                textoReal.length
+            )
+            {
+                textoCarta.textContent +=
+                    textoReal[posicion];
+
+
+                posicion++;
+
+
+                setTimeout(
+                    escribirCarta,
+                    45
+                );
+            }
+            else
+            {
+                botonVolver.style.display =
+                    "block";
+            }
         }
 
-        let contadorCarrito = 0;
-        let cantidadEnCarrito = 0;
 
-        function agregarProducto(productoId, precio) {
-            agregarAlCarrito(productoId, precio);
-            actualizarContadorCarrito();
+        /* =========================
+           MOSTRAR PREGUNTA
+           ========================= */
+
+        function mostrarPregunta()
+        {
+            const preguntaActual =
+                preguntas[indicePregunta];
+
+
+            imagenPregunta.style.display =
+                "block";
+
+
+            imagenPregunta.src =
+                preguntaActual.imagen;
+
+
+            pregunta.textContent =
+                preguntaActual.pregunta;
+
+
+            opcionA.textContent =
+                "A) "
+                +
+                preguntaActual.opciones[0];
+
+
+            opcionB.textContent =
+                "B) "
+                +
+                preguntaActual.opciones[1];
+
+
+            opcionC.textContent =
+                "C) "
+                +
+                preguntaActual.opciones[2];
+
+
+            opcionD.textContent =
+                "D) "
+                +
+                preguntaActual.opciones[3];
+
+
+            /* =========================
+               LIMPIAR COLORES
+               ========================= */
+
+            opcionA.classList.remove(
+                "correcta"
+            );
+
+            opcionA.classList.remove(
+                "incorrecta"
+            );
+
+
+            opcionB.classList.remove(
+                "correcta"
+            );
+
+            opcionB.classList.remove(
+                "incorrecta"
+            );
+
+
+            opcionC.classList.remove(
+                "correcta"
+            );
+
+            opcionC.classList.remove(
+                "incorrecta"
+            );
+
+
+            opcionD.classList.remove(
+                "correcta"
+            );
+
+            opcionD.classList.remove(
+                "incorrecta"
+            );
+
+
+            /* =========================
+               OCULTAR EXPLICACIÓN
+               ========================= */
+
+            explicacion.style.display =
+                "none";
+
+
+            botonSiguientePregunta.style.display =
+                "none";
+
+
+            /* =========================
+               ACTIVAR BOTONES
+               ========================= */
+
+            opcionA.disabled =
+                false;
+
+            opcionB.disabled =
+                false;
+
+            opcionC.disabled =
+                false;
+
+            opcionD.disabled =
+                false;
+
+
+            /* =========================
+               MOSTRAR OPCIONES
+               ========================= */
+
+            opcionA.style.display =
+                "block";
+
+            opcionB.style.display =
+                "block";
+
+            opcionC.style.display =
+                "block";
+
+            opcionD.style.display =
+                "block";
         }
 
-        const contadorCarritoSpan = document.getElementById('contadorCarrito');
 
-        function agregarAlCarrito(productoId, precio) {
-            const carritoLista = document.getElementById('carritoLista');
-            const totalCarrito = document.getElementById('totalCarrito');
-            const li = document.createElement('li');
-            li.textContent = `${productoId} - $${precio.toFixed(2)}`;
-            carritoLista.appendChild(li);
-            let total = parseFloat(totalCarrito.textContent);
-            total += parseFloat(precio);
-            totalCarrito.textContent = total.toFixed(2);
-            cantidadEnCarrito++;
-            contadorCarritoSpan.textContent = cantidadEnCarrito;
+        /* =========================
+           ENTRAR AL JUEGO
+           ========================= */
+
+        botonMenuCaja.addEventListener(
+            "click",
+            function()
+            {
+                pantalla =
+                    "juego";
+
+
+                menu.style.display =
+                    "none";
+
+
+                carta.style.display =
+                    "none";
+
+
+                juegoCaja.style.display =
+                    "block";
+
+
+                contador.style.display =
+                    "none";
+
+
+                imagenMenu.style.display =
+                    "block";
+
+
+                elegirImagenMenu();
+
+
+                indicePregunta = 0;
+
+
+                mostrarPregunta();
+            }
+        );
+
+
+        /* =========================
+           RESPONDER
+           ========================= */
+
+        function responder(numero)
+        {
+            const preguntaActual =
+                preguntas[indicePregunta];
+
+
+            /* =========================
+               DESACTIVAR BOTONES
+               ========================= */
+
+            opcionA.disabled =
+                true;
+
+            opcionB.disabled =
+                true;
+
+            opcionC.disabled =
+                true;
+
+            opcionD.disabled =
+                true;
+
+
+            /* =========================
+               MARCAR RESPUESTA ELEGIDA
+               ========================= */
+
+            if(
+                numero
+                ==
+                0
+            )
+            {
+                if(
+                    numero
+                    ==
+                    preguntaActual.correcta
+                )
+                {
+                    opcionA.classList.add(
+                        "correcta"
+                    );
+                }
+                else
+                {
+                    opcionA.classList.add(
+                        "incorrecta"
+                    );
+                }
+            }
+
+
+            if(
+                numero
+                ==
+                1
+            )
+            {
+                if(
+                    numero
+                    ==
+                    preguntaActual.correcta
+                )
+                {
+                    opcionB.classList.add(
+                        "correcta"
+                    );
+                }
+                else
+                {
+                    opcionB.classList.add(
+                        "incorrecta"
+                    );
+                }
+            }
+
+
+            if(
+                numero
+                ==
+                2
+            )
+            {
+                if(
+                    numero
+                    ==
+                    preguntaActual.correcta
+                )
+                {
+                    opcionC.classList.add(
+                        "correcta"
+                    );
+                }
+                else
+                {
+                    opcionC.classList.add(
+                        "incorrecta"
+                    );
+                }
+            }
+
+
+            if(
+                numero
+                ==
+                3
+            )
+            {
+                if(
+                    numero
+                    ==
+                    preguntaActual.correcta
+                )
+                {
+                    opcionD.classList.add(
+                        "correcta"
+                    );
+                }
+                else
+                {
+                    opcionD.classList.add(
+                        "incorrecta"
+                    );
+                }
+            }
+
+
+            /* =========================
+               MARCAR RESPUESTA CORRECTA
+               ========================= */
+
+            if(
+                preguntaActual.correcta
+                ==
+                0
+            )
+            {
+                opcionA.classList.add(
+                    "correcta"
+                );
+            }
+
+
+            if(
+                preguntaActual.correcta
+                ==
+                1
+            )
+            {
+                opcionB.classList.add(
+                    "correcta"
+                );
+            }
+
+
+            if(
+                preguntaActual.correcta
+                ==
+                2
+            )
+            {
+                opcionC.classList.add(
+                    "correcta"
+                );
+            }
+
+
+            if(
+                preguntaActual.correcta
+                ==
+                3
+            )
+            {
+                opcionD.classList.add(
+                    "correcta"
+                );
+            }
+
+
+            /* =========================
+               MOSTRAR EXPLICACIÓN
+               ========================= */
+
+            textoExplicacion.textContent =
+                preguntaActual.explicacion;
+
+
+            explicacion.style.display =
+                "block";
+
+
+            /* =========================
+               MOSTRAR SIGUIENTE
+               ========================= */
+
+            botonSiguientePregunta.style.display =
+                "inline-block";
         }
 
-        function actualizarContadorCarrito() {
-            contadorCarrito++;
-            contadorCarritoSpan.textContent = contadorCarrito;
+
+        /* =========================
+           BOTONES RESPUESTAS
+           ========================= */
+
+        opcionA.addEventListener(
+            "click",
+            function()
+            {
+                responder(0);
+            }
+        );
+
+
+        opcionB.addEventListener(
+            "click",
+            function()
+            {
+                responder(1);
+            }
+        );
+
+
+        opcionC.addEventListener(
+            "click",
+            function()
+            {
+                responder(2);
+            }
+        );
+
+
+        opcionD.addEventListener(
+            "click",
+            function()
+            {
+                responder(3);
+            }
+        );
+
+
+        /* =========================
+           SIGUIENTE PREGUNTA
+           ========================= */
+
+        botonSiguientePregunta.addEventListener(
+            "click",
+            function()
+            {
+                indicePregunta++;
+
+
+                if(
+                    indicePregunta
+                    >=
+                    preguntas.length
+                )
+                {
+                    mostrarJuegoTerminado();
+
+                    return;
+                }
+
+
+                mostrarPregunta();
+            }
+        );
+
+
+        /* =========================
+           JUEGO TERMINADO
+           ========================= */
+
+        function mostrarJuegoTerminado()
+        {
+            imagenPregunta.style.display =
+                "none";
+
+
+            pregunta.textContent =
+                "🎉 ¡Completaste la caja fuerte! 🔐💗";
+
+
+            opcionA.style.display =
+                "none";
+
+            opcionB.style.display =
+                "none";
+
+            opcionC.style.display =
+                "none";
+
+            opcionD.style.display =
+                "none";
+
+
+            explicacion.style.display =
+                "block";
+
+
+            textoExplicacion.textContent =
+                "¡Llegaste hasta el final! Espero que hayas disfrutado este pequeño juego. 💗";
+
+
+            botonSiguientePregunta.style.display =
+                "none";
         }
 
-function limpiarCarrito() {
-    const carritoLista = document.getElementById('carritoLista');
-    const totalCarrito = document.getElementById('totalCarrito');
 
-    // Eliminar todos los elementos de la lista del carrito
-    while (carritoLista.firstChild) {
-        carritoLista.removeChild(carritoLista.firstChild);
-    }
-    totalCarrito.textContent = '0.00';
-    cantidadEnCarrito = 0;
-    contadorCarritoSpan.textContent = cantidadEnCarrito;
-}
+        /* =========================
+           VOLVER DE CARTA
+           ========================= */
 
-function realizarCompra() {
-    alert('Compra realizada. ¡Gracias por tu compra!');
-    limpiarCarrito();
-}
-        function irAlCarrito() {
-            const carritoSection = document.getElementById('carrito');
-            carritoSection.scrollIntoView({ behavior: 'smooth' });
-            contadorCarritoSpan.textContent = cantidadEnCarrito;
-            contadorCarritoSpan.style.display = 'inline';
+        botonVolver.addEventListener(
+            "click",
+            function()
+            {
+                pantalla =
+                    "menu";
+
+
+                carta.style.display =
+                    "none";
+
+
+                juegoCaja.style.display =
+                    "none";
+
+
+                menu.style.display =
+                    "block";
+
+
+                imagenMenu.style.display =
+                    "block";
+
+
+                elegirImagenMenu();
+
+
+                textoCarta.textContent =
+                    "";
+
+
+                posicion = 0;
+
+
+                carta.classList.remove(
+                    "abierta"
+                );
+
+
+                botonAbrirSobre.style.display =
+                    "block";
+
+
+                botonVolver.style.display =
+                    "none";
+            }
+        );
+
+
+        /* =========================
+           VOLVER DEL JUEGO
+           ========================= */
+
+        botonVolverJuego.addEventListener(
+            "click",
+            function()
+            {
+                pantalla =
+                    "menu";
+
+
+                juegoCaja.style.display =
+                    "none";
+
+
+                carta.style.display =
+                    "none";
+
+
+                menu.style.display =
+                    "block";
+
+
+                imagenMenu.style.display =
+                    "block";
+
+
+                elegirImagenMenu();
+            }
+        );
+
+
+        /* =========================
+           MÚSICA
+           ========================= */
+
+        botonMusica.addEventListener(
+            "click",
+            function()
+            {
+                musica.play();
+            }
+        );
+
+
+        botonPausa.addEventListener(
+            "click",
+            function()
+            {
+                musica.pause();
+            }
+        );
+
+
+        volumen.addEventListener(
+            "input",
+            function()
+            {
+                musica.volume =
+                    volumen.value;
+            }
+        );
+
+
+        /* =========================
+           SIGUIENTE CANCIÓN
+           ========================= */
+
+        botonSiguiente.addEventListener(
+            "click",
+            function()
+            {
+                indiceCancion++;
+
+
+                if(
+                    indiceCancion
+                    >=
+                    canciones.length
+                )
+                {
+                    indiceCancion = 0;
+                }
+
+
+                musica.src =
+                    canciones[indiceCancion];
+
+
+                musica.play();
+            }
+        );
+
+
+        /* =========================
+           CANCIÓN ANTERIOR
+           ========================= */
+
+        botonAnterior.addEventListener(
+            "click",
+            function()
+            {
+                indiceCancion--;
+
+
+                if(
+                    indiceCancion
+                    <
+                    0
+                )
+                {
+                    indiceCancion =
+                        canciones.length - 1;
+                }
+
+
+                musica.src =
+                    canciones[indiceCancion];
+
+
+                musica.play();
+            }
+        );
+
+
+        /* =========================
+           TERMINÓ CANCIÓN
+           ========================= */
+
+        musica.addEventListener(
+            "ended",
+            function()
+            {
+                indiceCancion++;
+
+
+                if(
+                    indiceCancion
+                    >=
+                    canciones.length
+                )
+                {
+                    indiceCancion = 0;
+                }
+
+
+                musica.src =
+                    canciones[indiceCancion];
+
+
+                musica.play();
+            }
+        );
+
+
+        /* =========================
+           IMAGEN RESPONSIVE
+           ========================= */
+
+        function elegirImagenMenu()
+        {
+            if(
+                window.innerWidth
+                <=
+                600
+            )
+            {
+                imagenMenu.src =
+                    "fondoMenu1.png";
+            }
+            else
+            {
+                imagenMenu.src =
+                    "fondoMenu.png";
+            }
         }
 
-    contadorCarritoSpan.textContent = contadorCarrito;
-    contadorCarritoSpan.style.display = 'inline';
+
+        /* =========================
+           VIDEO
+           ========================= */
+
+        videoFondo.addEventListener(
+            "ended",
+            function()
+            {
+                videoFondo.currentTime =
+                    0;
+
+
+                videoFondo.play()
+                .catch(
+                    function(error)
+                    {
+                        console.error(
+                            "No se pudo reproducir el video:",
+                            error
+                        );
+                    }
+                );
+            }
+        );
+
+
+        /* =========================
+           CAMBIO DE TAMAÑO
+           ========================= */
+
+        window.addEventListener(
+            "resize",
+            function()
+            {
+                elegirImagenMenu();
+            }
+        );
+
     </script>
 
 </body>
