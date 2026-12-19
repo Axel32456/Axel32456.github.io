@@ -1,9 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Factible Bebidas</title>
+
+    <!-- Biblioteca de Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <style>
         :root {
             --fondo: #14101f;
@@ -40,7 +45,6 @@
         .btn, .card .agregar { padding: .6rem 1rem; border: 0; border-radius: 8px; background: var(--acento); color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
         .btn:hover, .card .agregar:hover { filter: brightness(1.1); }
 
-        /* Portada (slide de presentación) */
         #inicio { padding-top: 1.25rem; }
         .slider { position: relative; overflow: hidden; background: var(--superficie); border: 1px solid var(--acento); border-radius: 14px; }
         .slider-track { display: flex; transition: transform .5s ease; }
@@ -55,7 +59,6 @@
         .dots button { width: .8rem; height: .8rem; padding: 0; border-radius: 50%; border: 1px solid var(--suave); background: transparent; cursor: pointer; }
         .dots button[aria-current="true"] { background: var(--acento); border-color: var(--acento); }
 
-        /* Armá tu pedido */
         .armador { max-width: 760px; margin: 0 auto; padding: 1.25rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; counter-reset: paso; }
         .paso { counter-increment: paso; padding: 1.25rem 0; border-top: 1px solid var(--borde); }
         .paso:first-child { padding-top: 0; border-top: 0; }
@@ -94,7 +97,6 @@
         .resumen-detalle { margin: 0; color: var(--suave); }
         .resumen-total { font-size: 1.7rem; font-weight: bold; color: var(--acento2); }
 
-        /* Bebidas individuales */
         .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
         .card { display: flex; flex-direction: column; gap: .5rem; padding: 1.1rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; }
         .card h3 { margin: 0; font-size: 1.05rem; }
@@ -102,7 +104,6 @@
         .card .cant-fila { display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: var(--suave); font-size: .9rem; }
         .precio { font-size: 1.4rem; font-weight: bold; color: var(--acento2); }
 
-        /* Alquiler de pool e inflables */
         .alquiler-card .foto { aspect-ratio: 16 / 10; }
         .alquiler-card .detalle { min-height: 3em; }
         .alquiler-consulta { width: 100%; margin-top: .35rem; }
@@ -117,9 +118,21 @@
         #carritoLista .quitar { background: transparent; border: 1px solid var(--borde); color: var(--suave); border-radius: 6px; cursor: pointer; padding: .2rem .6rem; }
         .vacio { color: var(--suave); }
         .total { font-size: 1.3rem; font-weight: bold; }
+
+        .promo-carrito { margin: 1rem 0; padding: 1rem; border: 1px solid var(--borde); border-radius: 10px; background: rgba(255,255,255,.025); }
+        .promo-carrito label { display: block; color: var(--suave); font-size: .9rem; margin-bottom: .35rem; }
+        .promo-fila { display: flex; gap: .5rem; flex-wrap: wrap; }
+        .promo-fila input { flex: 1 1 180px; min-width: 0; padding: .65rem; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo); color: var(--texto); font: inherit; text-transform: uppercase; }
+        .promo-fila button { padding: .65rem 1rem; border: 0; border-radius: 8px; background: var(--acento); color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
+        #estadoCodigoPromocional { min-height: 1.3em; margin: .5rem 0 0; color: var(--suave); font-size: .9rem; }
+        #estadoCodigoPromocional.error { color: var(--acento); }
+        #estadoCodigoPromocional.ok { color: var(--ok); }
+        .promo-resumen { display: flex; justify-content: space-between; gap: 1rem; margin: .35rem 0; color: var(--suave); }
+        .promo-descuento { color: var(--ok); }
         .datos-pedido { display: grid; gap: .75rem; max-width: 520px; margin: 1rem 0; }
         .datos-pedido label { display: block; color: var(--suave); font-size: .9rem; }
-        .datos-pedido input, .datos-pedido textarea { width: 100%; margin-top: .25rem; padding: .6rem; border-radius: 8px; border: 1px solid var(--borde); background: var(--fondo); color: var(--texto); font: inherit; }
+        .datos-pedido input, .datos-pedido textarea, .datos-pedido select { width: 100%; margin-top: .25rem; padding: .6rem; border-radius: 8px; border: 1px solid var(--borde); background: var(--fondo); color: var(--texto); font: inherit; }
+        #clienteNota { resize: none; }
         .acciones { display: flex; flex-wrap: wrap; gap: .6rem; }
         .btn-wa { background: #25d366; color: #06210f; }
         .btn-sec { background: transparent; border: 1px solid var(--borde); color: var(--suave); }
@@ -138,15 +151,15 @@
             html { scroll-behavior: auto; }
             .slider-track { transition: none; }
         }
-    
-        /* MT Club - demostración local */
+
+        /* MT Club */
         #mtclub { margin-top: 2rem; padding: 1.25rem; background: linear-gradient(145deg, #21152f, #171020); border: 1px solid var(--acento); border-radius: 16px; }
         .mtc-aviso { padding: .85rem 1rem; border: 1px solid #8b6a24; background: rgba(255,210,63,.09); border-radius: 10px; color: #ffe69a; font-size: .9rem; }
         .mtc-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 1rem; }
         .mtc-card { padding: 1rem; background: rgba(255,255,255,.045); border: 1px solid var(--borde); border-radius: 12px; }
         .mtc-card h3 { margin: 0 0 .75rem; }
         .mtc-card label { display:block; margin:.55rem 0 .25rem; color:var(--suave); font-size:.9rem; }
-        .mtc-card input, .mtc-card select { width:100%; padding:.65rem; border:1px solid var(--borde); border-radius:8px; background:var(--fondo); color:var(--texto); font:inherit; }
+        .mtc-card input { width:100%; padding:.65rem; border:1px solid var(--borde); border-radius:8px; background:var(--fondo); color:var(--texto); font:inherit; }
         .mtc-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.75rem; }
         .mtc-secondary { background:transparent; color:var(--texto); border:1px solid var(--borde); }
         .mtc-stamps { display:grid; grid-template-columns:repeat(5,1fr); gap:.55rem; margin:1rem 0; }
@@ -155,12 +168,9 @@
         .mtc-stat { font-size:1.8rem; font-weight:bold; color:var(--acento2); }
         .mtc-muted { color:var(--suave); font-size:.88rem; }
         .mtc-status { min-height:1.4rem; margin:.65rem 0 0; color:var(--ok); }
-        .mtc-list { padding-left:1.2rem; }
-        .mtc-list li { margin:.45rem 0; }
         .mtc-hidden { display:none !important; }
         .mtc-pill { display:inline-block; padding:.15rem .55rem; border-radius:999px; background:rgba(46,204,113,.15); color:var(--ok); font-size:.78rem; }
         @media(max-width:560px){ #mtclub{padding:.9rem;} .mtc-actions .btn{flex:1 1 100%;} }
-
     </style>
 </head>
 
@@ -179,7 +189,6 @@
     </nav>
 
     <main>
-        <!-- 1) Presentación -->
         <section id="inicio" aria-label="Presentación">
             <div class="slider" id="slider" role="group" aria-roledescription="carrusel" aria-label="Presentación">
                 <div class="slider-track" id="sliderTrack"></div>
@@ -189,7 +198,6 @@
             </div>
         </section>
 
-        <!-- 2) Armá tu pedido -->
         <section id="armar">
             <h2>Armá tu pedido</h2>
             <div class="armador">
@@ -214,12 +222,12 @@
                 </div>
 
                 <div class="paso" id="pasoVaso">
-                    <h3 class="paso-titulo">Tu vaso incluido</h3>
+                    <h3 class="paso-titulo">Tu vaso</h3>
                     <div class="vaso">
                         <div id="vasoFoto"></div>
                         <div>
                             <strong>Vaso descartable de 1 litro</strong>
-                            <span class="badge">INCLUIDO</span>
+                            <span class="badge">$500</span>
                             <p>Uno por cada combo</p>
                         </div>
                     </div>
@@ -242,13 +250,11 @@
             </div>
         </section>
 
-        <!-- 3) Bebidas individuales -->
         <section id="productos">
             <h2>Bebidas</h2>
             <div class="grilla" id="grillaProductos"></div>
         </section>
 
-        <!-- 4) Alquiler de pool e inflables -->
         <section id="alquileres">
             <h2>Alquiler de pool e inflables</h2>
             <p class="consulta-nota">Consultá precios, disponibilidad, duración del alquiler y condiciones de entrega.</p>
@@ -280,21 +286,57 @@
         <div id="carrito">
             <h2>Carrito de compras</h2>
             <ul id="carritoLista"></ul>
-            <p class="total">Total: <span id="totalCarrito">$0</span></p>
+
+            <div class="promo-carrito">
+                <label for="codigoPromocional">Código promocional</label>
+                <div class="promo-fila">
+                    <input type="text" id="codigoPromocional" placeholder="Ingresá el código de tu tarjeta" autocomplete="off">
+                    <button type="button" id="btnAplicarCodigo">Aplicar</button>
+                </div>
+                <p id="estadoCodigoPromocional" role="status"></p>
+            </div>
+
+            <p class="promo-resumen">Subtotal: <span id="subtotalCarrito">$0</span></p>
+            <p class="promo-resumen promo-descuento" id="filaDescuentoPromocional" hidden>
+                Descuento promocional: <span id="descuentoCarrito">-$0</span>
+            </p>
+            <p class="total">Total a pagar: <span id="totalCarrito">$0</span></p>
+
             <div class="datos-pedido">
                 <div>
                     <label for="clienteNombre">Tu nombre</label>
                     <input type="text" id="clienteNombre" autocomplete="name">
                 </div>
+
+                <div>
+                    <label for="clienteTelefono">Tu teléfono</label>
+                    <input type="tel" id="clienteTelefono" autocomplete="tel" placeholder="Ej. 1127063086">
+                </div>
+
                 <div>
                     <label for="clienteDireccion">Dirección de entrega (o escribí "Retiro")</label>
                     <input type="text" id="clienteDireccion" autocomplete="street-address">
                 </div>
+
+                <div>
+                    <label for="medioPago">Medio de pago</label>
+                    <select id="medioPago">
+                        <option value="mercado_pago">Mercado Pago</option>
+                        <option value="transferencia">Efectivo</option>
+                    </select>
+                </div>
+
+                <div id="contenedorEmailComprador">
+                    <label for="emailComprador">Tu correo electrónico</label>
+                    <input type="email" id="emailComprador" autocomplete="email" placeholder="Ej. correo@gmail.com" required>
+                </div>
+
                 <div>
                     <label for="clienteNota">Aclaraciones (opcional)</label>
                     <textarea id="clienteNota" rows="2"></textarea>
                 </div>
             </div>
+
             <div class="acciones">
                 <button class="btn btn-wa" type="button" id="btnWhatsapp">Enviar pedido por WhatsApp</button>
                 <button class="btn btn-sec" type="button" id="btnVaciar">Vaciar carrito</button>
@@ -302,119 +344,84 @@
             <p id="estadoPedido" role="status"></p>
         </div>
 
-
-        <!-- MT Club: demostración funcional local -->
+        <!-- MT Club conectado a Supabase -->
         <section id="mtclub">
             <h2>⭐ MT Club</h2>
             <p>Tu tarjeta de fidelización: completá 10 sellos y obtené un 10% de descuento.</p>
-            <div class="mtc-aviso"><strong>Modo de prueba:</strong> los datos se guardan solamente en este navegador. Los pagos son simulados; no se cobra dinero ni se conecta con Mercado Pago o bancos.</div>
+
+            <div class="mtc-aviso">
+                <strong>MT Club:</strong> ingresá tu nombre y teléfono para consultar tus sellos y recompensas.
+            </div>
 
             <div class="mtc-grid" style="margin-top:1rem">
                 <div class="mtc-card" id="mtcRegistro">
-                    <h3>Crear cuenta / ingresar</h3>
-                    <p class="mtc-muted">En esta demo, el código de verificación es siempre <strong>123456</strong>.</p>
+                    <h3>Consultar mi tarjeta</h3>
+
                     <label for="mtcNombre">Nombre</label>
                     <input id="mtcNombre" type="text" autocomplete="name" placeholder="Tu nombre">
+
                     <label for="mtcTelefono">Teléfono</label>
-                    <input id="mtcTelefono" type="tel" autocomplete="tel" placeholder="Ej. 5491112345678">
+                    <input id="mtcTelefono" type="tel" autocomplete="tel" placeholder="Ej. 1100000000">
+
                     <div class="mtc-actions">
-                        <button type="button" class="btn" id="mtcEnviarCodigo">Enviar código de prueba</button>
+                        <button type="button" class="btn" id="mtcConsultar">Consultar tarjeta</button>
                     </div>
-                    <div id="mtcVerificacion" class="mtc-hidden">
-                        <label for="mtcCodigo">Código de verificación</label>
-                        <input id="mtcCodigo" inputmode="numeric" maxlength="6" placeholder="123456">
-                        <div class="mtc-actions"><button type="button" class="btn" id="mtcVerificar">Verificar y entrar</button></div>
-                    </div>
+
                     <p class="mtc-status" id="mtcRegistroEstado" role="status"></p>
                 </div>
 
                 <div class="mtc-card mtc-hidden" id="mtcCuenta">
                     <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center">
-                        <h3 style="margin:0">Mi tarjeta</h3><span class="mtc-pill">MT CLUB</span>
+                        <h3 style="margin:0">Mi tarjeta</h3>
+                        <span class="mtc-pill">MT CLUB</span>
                     </div>
+
                     <p id="mtcSaludo" class="mtc-muted"></p>
+
                     <div class="mtc-stamps" id="mtcSellos" aria-label="Tarjeta de diez sellos"></div>
+
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">
                         <strong id="mtcProgreso">0 de 10 sellos</strong>
                         <span class="mtc-stat" id="mtcPorcentaje">0%</span>
                     </div>
+
                     <p id="mtcRecompensa" class="mtc-muted"></p>
-                    <div class="mtc-actions"><button type="button" class="btn mtc-secondary" id="mtcSalir">Cerrar sesión</button></div>
-                </div>
-            </div>
+                    <div id="mtcListaRecompensas" class="mtc-muted"></div>
 
-            <div class="mtc-grid mtc-hidden" id="mtcZonaPrueba" style="margin-top:1rem">
-                <div class="mtc-card">
-                    <h3>Simular una compra</h3>
-                    <p class="mtc-muted">Ingresá el subtotal de bebidas y combos. Una compra paga sin descuento suma un sello, sin importe mínimo.</p>
-                    <label for="mtcImporte">Subtotal de bebidas / combos ($)</label>
-                    <input id="mtcImporte" type="number" min="1" step="1" placeholder="Ej. 15000">
-                    <label for="mtcMetodo">Medio de pago</label>
-                    <select id="mtcMetodo">
-                        <option value="mercadopago">Mercado Pago (simular pago aprobado)</option>
-                        <option value="transferencia">Transferencia (queda pendiente de validación)</option>
-                    </select>
-                    <label style="display:flex;align-items:center;gap:.5rem;margin-top:.8rem">
-                        <input id="mtcUsarDescuento" type="checkbox" style="width:auto" /> Usar mi descuento del 10%
-                    </label>
-                    <p class="mtc-muted" id="mtcCalculoDescuento">El descuento requiere una recompensa disponible y una compra mínima de $10.000.</p>
-                    <div class="mtc-actions"><button type="button" class="btn" id="mtcCrearCompra">Continuar con compra de prueba</button></div>
-                    <p class="mtc-status" id="mtcCompraEstado" role="status"></p>
+                    <div class="mtc-actions">
+                        <button type="button" class="btn mtc-secondary" id="mtcSalir">Cerrar consulta</button>
+                    </div>
                 </div>
-                <div class="mtc-card">
-                    <h3>Mis movimientos</h3>
-                    <ul class="mtc-list" id="mtcHistorial"><li class="mtc-muted">Todavía no hay movimientos.</li></ul>
-                </div>
-            </div>
-
-            <div class="mtc-card mtc-hidden" id="mtcAdmin" style="margin-top:1rem">
-                <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center;flex-wrap:wrap">
-                    <h3>Panel administrador — demo</h3><span class="mtc-pill">Solo pruebas locales</span>
-                </div>
-                <p class="mtc-muted">Desde acá podés aprobar transferencias simuladas. Este panel no tiene autenticación real.</p>
-                <div id="mtcPendientes"></div>
-                <div class="mtc-actions">
-                    <button type="button" class="btn mtc-secondary" id="mtcReset">Reiniciar todos los datos de prueba</button>
-                </div>
-            </div>
-            <div class="mtc-actions" style="margin-top:1rem">
-                <button type="button" class="btn mtc-secondary" id="mtcMostrarAdmin">Abrir panel administrador de prueba</button>
             </div>
         </section>
 
     </main>
 
-    <footer>© 2026 Factible Bebidas</footer>
+    <footer>© 2026 Mt Bebidas</footer>
 
     <script>
         // Las fotos van en la misma carpeta que index.html. Para cambiar una, poné el nombre del archivo en 'imagen'.
 
-        // WhatsApp que recibe los pedidos: código de país + número, solo dígitos y sin "+", "0" ni "15".
-        // Ejemplo Argentina (celular): 5491112345678. Si lo dejás vacío, WhatsApp te deja elegir el contacto.
         const NUMERO_WHATSAPP = '5491127063086';
-        const NOMBRE_NEGOCIO = 'Drink Time';
+        const NOMBRE_NEGOCIO = 'mtbebidas';
 
-        // Consulta de alquileres: no agrega un precio al carrito porque se cotiza por WhatsApp.
+        // Consulta de alquileres
         function consultarAlquiler(servicio) {
-            const numero = NUMERO_WHATSAPP.replace(/\\D/g, '');
+            const numero = NUMERO_WHATSAPP.replace(/\D/g, '');
             const mensaje = 'Hola, quiero consultar por el alquiler de ' + servicio +
                 '. ¿Me pueden informar el precio, la disponibilidad y las condiciones?';
             const url = 'https://wa.me/' + numero + '?text=' + encodeURIComponent(mensaje);
             window.open(url, '_blank', 'noopener');
         }
 
-
-        // 1) Las 3 imágenes de la presentación (tamaño: 1200 x 720 px)
+        // 1) Imágenes de presentación
         const portada = [
             { nombre: 'Sky Berry + Monster', imagen: 'Sky Berry + Monster.png' },
             { nombre: 'Fernet Branca + Coca-Cola', imagen: 'Fernet Branca + Coca-Cola.png' },
             { nombre: 'Sky Berry + Baggio multifruta', imagen: 'Sky Berry + Baggio multifruta.png' }
         ];
 
-        // 2) Armá tu pedido: combos y bebidas disponibles
-        //    hielo: recargo (en $) que se suma al elegir "Con hielo" (0 si no lleva recargo)
-        //    sinAcomp: true -> (opcional) oculta el paso de acompañamiento
-        // Acompañantes de Skyy y Smirnoff (precio = el de la bebida suelta). El combo cuesta: precio de la botella + acompañante.
+        // 2) Combos y bebidas disponibles
         const extras = [
             { nombre: 'Monster 473 cc', precio: 3400, imagen: 'Sky Berry + Monster.png' },
             { nombre: 'Speed XL 473 cc', precio: 2800, imagen: 'Sky Berry + Speed XL.png' },
@@ -422,8 +429,9 @@
             { nombre: 'Sprite 2,25 L', precio: 5600, imagen: 'Sky Berry + Sprite.png' },
             { nombre: 'Baggio multifruta 1 L', precio: 2400, imagen: 'Sky Berry + Baggio multifruta.png' }
         ];
+
         const PRECIO_SKYY = 13500;
-        const PRECIO_SMIRNOFF = 13000; // provisorio
+        const PRECIO_SMIRNOFF = 13000;
 
         const bases = [
             {
@@ -461,11 +469,12 @@
                 emoji: '',
                 sabores: ['Raspberry', 'Watermelon', 'Spicy Tamarind'],
                 vaso: false,
-                hielo: 1500,
+                hielo: 500,
                 precioBase: PRECIO_SMIRNOFF,
                 acomp: extras
             }
         ];
+
         const imagenVaso = 'vaso.png';
 
         // 3) Bebidas individuales
@@ -485,23 +494,35 @@
         ];
 
         const carrito = [];
+        let codigoPromocionalAplicado = null;
         const $ = id => document.getElementById(id);
         const fmt = n => '$' + n.toLocaleString('es-AR');
 
         function crearFoto(p) {
-            const foto = document.createElement('div'); foto.className = 'foto';
-            const ponerEmoji = () => { foto.textContent = p.emoji || '🍹'; };
+            const foto = document.createElement('div');
+            foto.className = 'foto';
+
+            const ponerEmoji = () => {
+                foto.textContent = p.emoji || '🍹';
+            };
+
             if (p.imagen) {
-                const img = document.createElement('img'); img.src = p.imagen; img.alt = p.nombre;
-                img.addEventListener('error', () => { img.remove(); ponerEmoji(); });
+                const img = document.createElement('img');
+                img.src = p.imagen;
+                img.alt = p.nombre;
+                img.addEventListener('error', () => {
+                    img.remove();
+                    ponerEmoji();
+                });
                 foto.appendChild(img);
             } else {
                 ponerEmoji();
             }
+
             return foto;
         }
 
-        // ---- 1) Presentación (slider de 3 imágenes) ----
+        // ---- 1) Presentación (slider) ----
         const track = $('sliderTrack');
         const dotsBox = $('sliderDots');
         const slider = $('slider');
@@ -523,7 +544,10 @@
             const dot = document.createElement('button');
             dot.type = 'button';
             dot.setAttribute('aria-label', 'Ir a la imagen ' + (i + 1));
-            dot.addEventListener('click', () => { irA(i); reiniciarAuto(); });
+            dot.addEventListener('click', () => {
+                irA(i);
+                reiniciarAuto();
+            });
             dotsBox.appendChild(dot);
             puntos.push(dot);
         });
@@ -531,20 +555,40 @@
         function irA(i) {
             actual = (i + portada.length) % portada.length;
             track.style.transform = 'translateX(-' + (actual * 100) + '%)';
-            elementosSlide.forEach((s, idx) => { s.inert = idx !== actual; });
-            puntos.forEach((d, idx) => d.setAttribute('aria-current', idx === actual ? 'true' : 'false'));
+            elementosSlide.forEach((s, idx) => {
+                s.inert = idx !== actual;
+            });
+            puntos.forEach((d, idx) => {
+                d.setAttribute('aria-current', idx === actual ? 'true' : 'false');
+            });
         }
 
-        $('sliderPrev').addEventListener('click', () => { irA(actual - 1); reiniciarAuto(); });
-        $('sliderNext').addEventListener('click', () => { irA(actual + 1); reiniciarAuto(); });
+        $('sliderPrev').addEventListener('click', () => {
+            irA(actual - 1);
+            reiniciarAuto();
+        });
+
+        $('sliderNext').addEventListener('click', () => {
+            irA(actual + 1);
+            reiniciarAuto();
+        });
 
         const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
         function iniciarAuto() {
             if (sinMovimiento || timer) return;
             timer = setInterval(() => irA(actual + 1), 4500);
         }
-        function pararAuto() { clearInterval(timer); timer = null; }
-        function reiniciarAuto() { pararAuto(); iniciarAuto(); }
+
+        function pararAuto() {
+            clearInterval(timer);
+            timer = null;
+        }
+
+        function reiniciarAuto() {
+            pararAuto();
+            iniciarAuto();
+        }
 
         slider.addEventListener('mouseenter', pararAuto);
         slider.addEventListener('mouseleave', iniciarAuto);
@@ -552,11 +596,18 @@
         slider.addEventListener('focusout', iniciarAuto);
 
         let inicioX = null;
-        slider.addEventListener('touchstart', e => { inicioX = e.touches[0].clientX; pararAuto(); }, { passive: true });
+
+        slider.addEventListener('touchstart', e => {
+            inicioX = e.touches[0].clientX;
+            pararAuto();
+        }, { passive: true });
+
         slider.addEventListener('touchend', e => {
             if (inicioX !== null) {
                 const dx = e.changedTouches[0].clientX - inicioX;
-                if (Math.abs(dx) > 50) irA(actual + (dx < 0 ? 1 : -1));
+                if (Math.abs(dx) > 50) {
+                    irA(actual + (dx < 0 ? 1 : -1));
+                }
             }
             inicioX = null;
             iniciarAuto();
@@ -575,39 +626,69 @@
         };
 
         function opcion(name, texto, checked, onChange, derecha, clase) {
-            const l = document.createElement('label'); l.className = clase;
-            const i = document.createElement('input'); i.type = 'radio'; i.name = name; i.checked = checked;
+            const l = document.createElement('label');
+            l.className = clase;
+
+            const i = document.createElement('input');
+            i.type = 'radio';
+            i.name = name;
+            i.checked = checked;
             i.addEventListener('change', onChange);
-            const s = document.createElement('span'); s.className = 'texto'; s.textContent = texto;
+
+            const s = document.createElement('span');
+            s.className = 'texto';
+            s.textContent = texto;
+
             l.append(i, s);
+
             if (derecha) {
-                const d = document.createElement('span'); d.className = 'derecha'; d.textContent = derecha;
+                const d = document.createElement('span');
+                d.className = 'derecha';
+                d.textContent = derecha;
                 l.append(d);
             }
+
             return l;
         }
 
         function renderBase() {
-            $('opBase').replaceChildren(...bases.map(b => opcion('base', (b.emoji ? b.emoji + ' ' : '') + b.nombre, b === estado.base, () => {
-                estado.base = b;
-                estado.sabor = b.sabores ? b.sabores[0] : null;
-                estado.cantidadesAcomp = b.acomp.map(() => 0);
-                renderSabor();
-                renderAcomp();
-                renderHielo();
-                actualizar();
-            }, null, 'op-card')));
+            $('opBase').replaceChildren(...bases.map(b =>
+                opcion(
+                    'base',
+                    (b.emoji ? b.emoji + ' ' : '') + b.nombre,
+                    b === estado.base,
+                    () => {
+                        estado.base = b;
+                        estado.sabor = b.sabores ? b.sabores[0] : null;
+                        estado.cantidadesAcomp = b.acomp.map(() => 0);
+                        renderSabor();
+                        renderAcomp();
+                        renderHielo();
+                        actualizar();
+                    },
+                    null,
+                    'op-card'
+                )
+            ));
         }
 
         function renderSabor() {
             const b = estado.base;
             $('pasoSabor').hidden = !b.sabores;
-            if (!b.sabores) { $('opSabor').replaceChildren(); return; }
+
+            if (!b.sabores) {
+                $('opSabor').replaceChildren();
+                return;
+            }
+
             $('marcaSabor').textContent = b.nombre;
-            $('opSabor').replaceChildren(...b.sabores.map(s => opcion('sabor', s, s === estado.sabor, () => {
-                estado.sabor = s;
-                actualizar();
-            }, null, 'op-card')));
+
+            $('opSabor').replaceChildren(...b.sabores.map(s =>
+                opcion('sabor', s, s === estado.sabor, () => {
+                    estado.sabor = s;
+                    actualizar();
+                }, null, 'op-card')
+            ));
         }
 
         function renderAcomp() {
@@ -658,6 +739,7 @@
 
                 selector.append(menos, cantidad, mas);
                 fila.append(info, selector);
+
                 return fila;
             });
 
@@ -665,31 +747,41 @@
         }
 
         function renderHielo() {
-            const recargo = estado.base.hielo || 0;
-            $('opHielo').replaceChildren(...['Con hielo', 'Sin hielo'].map(h => opcion('hielo', h, h === estado.hielo, () => {
-                estado.hielo = h;
-                actualizar();
-            }, (h === 'Con hielo' && recargo) ? '+' + fmt(recargo) : null, 'op-lista')));
+            const recargo = estado.base.hielo || 500;
+
+            $('opHielo').replaceChildren(...['Con hielo', 'Sin hielo'].map(h =>
+                opcion(
+                    'hielo',
+                    h,
+                    h === estado.hielo,
+                    () => {
+                        estado.hielo = h;
+                        actualizar();
+                    },
+                    (h === 'Con hielo' && recargo) ? '+' + fmt(recargo) : null,
+                    'op-lista'
+                )
+            ));
         }
 
         function nombrePedido() {
             const b = estado.base;
+
             const acompañantes = b.acomp
                 .map((a, i) => ({ ...a, cantidad: estado.cantidadesAcomp[i] }))
                 .filter(a => a.cantidad > 0)
                 .map(a => a.cantidad + 'x ' + a.nombre);
 
             let nombre = (b.acomp.length > 0 ? 'Combo ' : '') + b.nombre;
+
             if (estado.sabor) nombre += ' ' + estado.sabor;
             if (acompañantes.length > 0) nombre += ' + ' + acompañantes.join(' + ');
+
             nombre += ' (' + estado.hielo.toLowerCase() + ')';
 
             return nombre;
         }
 
-        // Precio total del pedido armado:
-        // la cantidad de combos multiplica solamente la bebida base;
-        // cada acompañante tiene una cantidad independiente.
         function precioPedido() {
             const b = estado.base;
             let total = (b.precioBase || 0) * estado.cant;
@@ -699,7 +791,11 @@
             });
 
             if (estado.hielo === 'Con hielo') {
-                total += (b.hielo || 0) * estado.cant;
+                total += (b.hielo || 500) * estado.cant;
+            }
+
+            if (b.vaso) {
+                total += 500 * estado.cant;
             }
 
             return total;
@@ -710,23 +806,45 @@
             $('cantidad').textContent = estado.cant;
 
             const detalleCantidad = estado.cant + (estado.cant === 1 ? ' combo' : ' combos');
+
             $('resumenDetalle').textContent = nombrePedido() + ' · ' + detalleCantidad;
             $('resumenTotal').textContent = fmt(precioPedido());
         }
 
-        $('cantMenos').addEventListener('click', () => { if (estado.cant > 1) { estado.cant--; actualizar(); } });
-        $('cantMas').addEventListener('click', () => { if (estado.cant < 20) { estado.cant++; actualizar(); } });
+        $('cantMenos').addEventListener('click', () => {
+            if (estado.cant > 1) {
+                estado.cant--;
+                actualizar();
+            }
+        });
+
+        $('cantMas').addEventListener('click', () => {
+            if (estado.cant < 20) {
+                estado.cant++;
+                actualizar();
+            }
+        });
 
         $('btnAgregarPedido').addEventListener('click', e => {
             const nombre = estado.cant + (estado.cant === 1 ? ' combo: ' : ' combos: ') + nombrePedido();
             agregarAlCarrito(nombre, precioPedido(), 1);
+
             const btn = e.currentTarget;
             btn.textContent = '¡Agregado al carrito!';
-            setTimeout(() => { btn.textContent = 'Agregar pedido al carrito'; }, 1400);
+
+            setTimeout(() => {
+                btn.textContent = 'Agregar pedido al carrito';
+            }, 1400);
         });
 
-        $('vasoFoto').appendChild(crearFoto({ imagen: imagenVaso, emoji: '🥤', nombre: 'Vaso descartable de 1 litro' }));
+        $('vasoFoto').appendChild(crearFoto({
+            imagen: imagenVaso,
+            emoji: '🥤',
+            nombre: 'Vaso descartable de 1 litro'
+        }));
+
         estado.cantidadesAcomp = estado.base.acomp.map(() => 0);
+
         renderBase();
         renderSabor();
         renderAcomp();
@@ -735,8 +853,11 @@
 
         // ---- 3) Bebidas individuales ----
         function botonCant(texto, aria, fn) {
-            const b = document.createElement('button'); b.type = 'button'; b.textContent = texto;
-            b.setAttribute('aria-label', aria); b.addEventListener('click', fn);
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = texto;
+            b.setAttribute('aria-label', aria);
+            b.addEventListener('click', fn);
             return b;
         }
 
@@ -744,29 +865,72 @@
             const card = document.createElement('div');
             card.className = 'card';
             card.appendChild(crearFoto(p));
-            const h = document.createElement('h3'); h.textContent = p.nombre; card.appendChild(h);
-            const d = document.createElement('p'); d.className = 'detalle'; d.textContent = p.detalle; card.appendChild(d);
-            const pr = document.createElement('span'); pr.className = 'precio'; pr.textContent = fmt(p.precio); card.appendChild(pr);
+
+            const h = document.createElement('h3');
+            h.textContent = p.nombre;
+            card.appendChild(h);
+
+            const d = document.createElement('p');
+            d.className = 'detalle';
+            d.textContent = p.detalle;
+            card.appendChild(d);
+
+            const pr = document.createElement('span');
+            pr.className = 'precio';
+            pr.textContent = fmt(p.precio);
+            card.appendChild(pr);
 
             let cant = 1;
-            const fila = document.createElement('div'); fila.className = 'cant-fila';
-            const et = document.createElement('span'); et.textContent = 'Cantidad';
-            const sel = document.createElement('div'); sel.className = 'stepper chico';
-            const out = document.createElement('output'); out.textContent = cant; out.setAttribute('aria-live', 'polite');
-            const menos = botonCant('\u2212', 'Menos unidades de ' + p.nombre, () => { if (cant > 1) { cant--; out.textContent = cant; } });
-            const mas = botonCant('+', 'Más unidades de ' + p.nombre, () => { if (cant < 99) { cant++; out.textContent = cant; } });
+
+            const fila = document.createElement('div');
+            fila.className = 'cant-fila';
+
+            const et = document.createElement('span');
+            et.textContent = 'Cantidad';
+
+            const sel = document.createElement('div');
+            sel.className = 'stepper chico';
+
+            const out = document.createElement('output');
+            out.textContent = cant;
+            out.setAttribute('aria-live', 'polite');
+
+            const menos = botonCant('\u2212', 'Menos unidades de ' + p.nombre, () => {
+                if (cant > 1) {
+                    cant--;
+                    out.textContent = cant;
+                }
+            });
+
+            const mas = botonCant('+', 'Más unidades de ' + p.nombre, () => {
+                if (cant < 99) {
+                    cant++;
+                    out.textContent = cant;
+                }
+            });
+
             sel.append(menos, out, mas);
             fila.append(et, sel);
             card.appendChild(fila);
 
-            const b = document.createElement('button'); b.type = 'button'; b.className = 'agregar'; b.textContent = 'Agregar al carrito';
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'agregar';
+            b.textContent = 'Agregar al carrito';
+
             b.addEventListener('click', () => {
                 agregarAlCarrito(p.nombre, p.precio, cant);
-                cant = 1; out.textContent = cant;
+                cant = 1;
+                out.textContent = cant;
                 b.textContent = '¡Agregado!';
-                setTimeout(() => { b.textContent = 'Agregar al carrito'; }, 1200);
+
+                setTimeout(() => {
+                    b.textContent = 'Agregar al carrito';
+                }, 1200);
             });
+
             card.appendChild(b);
+
             return card;
         }
 
@@ -776,17 +940,28 @@
         // ---- Carrito ----
         function agregarAlCarrito(nombre, precio, cant = 1) {
             const ex = carrito.find(x => x.nombre === nombre && x.precio === precio);
-            if (ex) ex.cant = Math.min(99, ex.cant + cant);
-            else carrito.push({ nombre, precio, cant });
+
+            if (ex) {
+                ex.cant = Math.min(99, ex.cant + cant);
+            } else {
+                carrito.push({ nombre, precio, cant });
+            }
+
             renderCarrito();
         }
 
         function cambiarCantidad(i, delta, claseFoco) {
             const it = carrito[i];
             it.cant = Math.min(99, Math.max(1, it.cant + delta));
+
             renderCarrito();
+
             const li = $('carritoLista').children[i];
-            if (li) { const b = li.querySelector('.' + claseFoco); if (b) b.focus(); }
+
+            if (li) {
+                const b = li.querySelector('.' + claseFoco);
+                if (b) b.focus();
+            }
         }
 
         function quitarDelCarrito(i) {
@@ -794,63 +969,188 @@
             renderCarrito();
         }
 
+        function totalBrutoCarrito() {
+            return carrito.reduce((t, x) => t + x.precio * x.cant, 0);
+        }
+
+        function calcularDescuentoPromocional(subtotal) {
+            if (!codigoPromocionalAplicado) return 0;
+
+            let descuento = 0;
+
+            if (codigoPromocionalAplicado.tipo_descuento === 'porcentaje') {
+                descuento = subtotal * Number(codigoPromocionalAplicado.valor_descuento) / 100;
+            } else {
+                descuento = Number(codigoPromocionalAplicado.valor_descuento);
+            }
+
+            return Math.max(0, Math.min(subtotal, Math.round(descuento)));
+        }
+
+        function mostrarEstadoCodigo(texto, tipo = '') {
+            const elemento = $('estadoCodigoPromocional');
+            elemento.textContent = texto;
+            elemento.className = tipo;
+        }
+
+        async function aplicarCodigoPromocional() {
+            const codigo = $('codigoPromocional').value.trim().toUpperCase();
+
+            if (!codigo) {
+                mostrarEstadoCodigo('Ingresá un código promocional.', 'error');
+                return;
+            }
+
+            if (carrito.length === 0) {
+                mostrarEstadoCodigo('Primero agregá productos al carrito.', 'error');
+                return;
+            }
+
+            const boton = $('btnAplicarCodigo');
+            boton.disabled = true;
+            boton.textContent = 'Verificando...';
+
+            try {
+                const { data, error } = await supabaseClient.rpc(
+                    'validar_codigo_promocional',
+                    {
+                        p_codigo: codigo,
+                        p_importe: totalBrutoCarrito()
+                    }
+                );
+
+                if (error) throw error;
+
+                if (!data || !data.valido) {
+                    throw new Error(data && data.mensaje
+                        ? data.mensaje
+                        : 'El código no es válido.');
+                }
+
+                codigoPromocionalAplicado = {
+                    codigo: data.codigo,
+                    titulo: data.titulo,
+                    tipo_descuento: data.tipo_descuento,
+                    valor_descuento: Number(data.valor_descuento)
+                };
+
+                $('codigoPromocional').value = data.codigo;
+                renderCarrito();
+                mostrarEstadoCodigo(
+                    '¡Código aplicado! ' + data.titulo,
+                    'ok'
+                );
+                boton.textContent = 'Quitar';
+            } catch (error) {
+                console.error('Error al validar el código promocional:', error);
+                codigoPromocionalAplicado = null;
+                renderCarrito();
+                mostrarEstadoCodigo(error.message || 'No se pudo validar el código.', 'error');
+                boton.textContent = 'Aplicar';
+            } finally {
+                boton.disabled = false;
+            }
+        }
+
+        function quitarCodigoPromocional() {
+            codigoPromocionalAplicado = null;
+            $('codigoPromocional').value = '';
+            $('btnAplicarCodigo').textContent = 'Aplicar';
+            mostrarEstadoCodigo('Código promocional quitado.');
+            renderCarrito();
+        }
+
         function renderCarrito() {
             const lista = $('carritoLista');
             lista.innerHTML = '';
+
             if (carrito.length === 0) {
-                const li = document.createElement('li'); li.className = 'vacio';
+                const li = document.createElement('li');
+                li.className = 'vacio';
                 li.textContent = 'Tu carrito está vacío. Agregá una bebida para empezar.';
                 lista.appendChild(li);
             }
+
             carrito.forEach((item, i) => {
                 const li = document.createElement('li');
 
-                const info = document.createElement('div'); info.className = 'item-info';
-                const nom = document.createElement('span'); nom.textContent = item.nombre;
-                const unit = document.createElement('small'); unit.textContent = fmt(item.precio) + ' c/u';
+                const info = document.createElement('div');
+                info.className = 'item-info';
+
+                const nom = document.createElement('span');
+                nom.textContent = item.nombre;
+
+                const unit = document.createElement('small');
+                unit.textContent = fmt(item.precio) + ' c/u';
+
                 info.append(nom, unit);
 
-                const sel = document.createElement('div'); sel.className = 'stepper chico';
-                const menos = botonCant('\u2212', 'Menos unidades de ' + item.nombre, () => cambiarCantidad(i, -1, 'menos'));
+                const sel = document.createElement('div');
+                sel.className = 'stepper chico';
+
+                const menos = botonCant('\u2212', 'Menos unidades de ' + item.nombre, () => {
+                    cambiarCantidad(i, -1, 'menos');
+                });
                 menos.classList.add('menos');
-                const out = document.createElement('output'); out.textContent = item.cant;
-                const mas = botonCant('+', 'Más unidades de ' + item.nombre, () => cambiarCantidad(i, 1, 'mas'));
+
+                const out = document.createElement('output');
+                out.textContent = item.cant;
+
+                const mas = botonCant('+', 'Más unidades de ' + item.nombre, () => {
+                    cambiarCantidad(i, 1, 'mas');
+                });
                 mas.classList.add('mas');
+
                 sel.append(menos, out, mas);
 
-                const sub = document.createElement('span'); sub.className = 'item-sub'; sub.textContent = fmt(item.precio * item.cant);
+                const sub = document.createElement('span');
+                sub.className = 'item-sub';
+                sub.textContent = fmt(item.precio * item.cant);
 
-                const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'quitar'; btn.textContent = 'Quitar';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'quitar';
+                btn.textContent = 'Quitar';
                 btn.setAttribute('aria-label', 'Quitar ' + item.nombre + ' del carrito');
                 btn.addEventListener('click', () => quitarDelCarrito(i));
 
                 li.append(info, sel, sub, btn);
                 lista.appendChild(li);
             });
-            const total = carrito.reduce((t, x) => t + x.precio * x.cant, 0);
+
+            const subtotal = totalBrutoCarrito();
+            const descuento = calcularDescuentoPromocional(subtotal);
+            const total = subtotal - descuento;
             const unidades = carrito.reduce((t, x) => t + x.cant, 0);
+
+            $('subtotalCarrito').textContent = fmt(subtotal);
+            $('descuentoCarrito').textContent = '-' + fmt(descuento);
+            $('filaDescuentoPromocional').hidden = descuento <= 0;
             $('totalCarrito').textContent = fmt(total);
+
+            if (codigoPromocionalAplicado) {
+                $('btnAplicarCodigo').textContent = 'Quitar';
+            } else {
+                $('btnAplicarCodigo').textContent = 'Aplicar';
+            }
+
             $('contadorCarrito').textContent = unidades;
         }
 
-        // ---- Enviar pedido por WhatsApp ----
-        // Código de 4 dígitos: no se repite en este dispositivo hasta agotar los 9000 posibles.
-        const codigosUsados = (() => {
-            try { return new Set(JSON.parse(localStorage.getItem('codigosPedido') || '[]')); }
-            catch (e) { return new Set(); }
-        })();
+        // ================= SUPABASE =================
 
-        function nuevoCodigo() {
-            if (codigosUsados.size >= 9000) codigosUsados.clear();
-            let c;
-            do { c = 1000 + Math.floor(Math.random() * 9000); } while (codigosUsados.has(c));
-            codigosUsados.add(c);
-            try { localStorage.setItem('codigosPedido', JSON.stringify([...codigosUsados])); } catch (e) { /* sin almacenamiento */ }
-            return String(c);
-        }
+        const SUPABASE_URL = 'https://inopyaiisruyqdlhibkt.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_CE00LQXqQwT4LmrIT6D4pA_XGFko21z';
 
-        // Si se reenvía el mismo pedido (mismos productos y datos) se conserva el mismo código.
+        const supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_PUBLISHABLE_KEY
+        );
+
+        // ---- Registrar pedido en Supabase y enviar por WhatsApp ----
+
         let envioActual = null;
+        let enviandoPedido = false;
 
         function avisoPedido(texto, esError) {
             const el = $('estadoPedido');
@@ -858,241 +1158,456 @@
             el.className = esError ? 'error' : '';
         }
 
-        function armarMensaje(codigo, nombre, direccion, nota) {
-            const total = carrito.reduce((t, x) => t + x.precio * x.cant, 0);
-            const lineas = carrito.map(x => '• ' + x.cant + 'x ' + x.nombre + ' — ' + fmt(x.precio * x.cant));
-            let msg = '*Nuevo pedido #' + codigo + ' - ' + NOMBRE_NEGOCIO + '*\n\n' +
+        function armarMensaje(codigo, nombre, telefono, direccion, nota, medioPago, subtotal, descuento, totalFinal) {
+
+            const lineas = carrito.map(x =>
+                '• ' + x.cant + 'x ' + x.nombre + ' — ' + fmt(x.precio * x.cant)
+            );
+
+            const textoMedioPago = medioPago === 'mercado_pago'
+                ? 'Mercado Pago'
+                : 'Transferencia';
+
+            let msg = '*Nuevo pedido - ' + NOMBRE_NEGOCIO + '*\n\n' +
+                '*Código de pedido: ' + codigo + '*\n\n' +
                 'Nombre: ' + nombre + '\n' +
-                'Entrega: ' + direccion + '\n\n' +
+                'Teléfono: ' + telefono + '\n' +
+                'Entrega: ' + direccion + '\n' +
+                'Medio de pago: ' + textoMedioPago + '\n\n' +
                 '*Pedido:*\n' + lineas.join('\n') + '\n\n' +
-                '*Total: ' + fmt(total) + '*';
+                'Subtotal: ' + fmt(subtotal) + '\n' +
+                (descuento > 0
+                    ? 'Código promocional: ' + codigoPromocionalAplicado.codigo + '\nDescuento: -' + fmt(descuento) + '\n'
+                    : '') +
+                '*Total a pagar: ' + fmt(totalFinal) + '*';
+
             if (nota) msg += '\n\nAclaraciones: ' + nota;
+
             return msg;
         }
 
-        $('btnWhatsapp').addEventListener('click', () => {
-            if (carrito.length === 0) { avisoPedido('Agregá algo al carrito antes de enviar el pedido.', true); return; }
+        function actualizarCampoEmail() {
+            const requiereEmail = $('medioPago').value === 'mercado_pago';
+            $('contenedorEmailComprador').hidden = !requiereEmail;
+            $('emailComprador').required = requiereEmail;
+            $('btnWhatsapp').textContent = requiereEmail
+                ? 'Pagar con Mercado Pago'
+                : 'Enviar pedido por WhatsApp';
+
+            if (!requiereEmail) {
+                $('emailComprador').value = '';
+            }
+        }
+
+        $('medioPago').addEventListener('change', actualizarCampoEmail);
+        actualizarCampoEmail();
+
+        $('btnWhatsapp').addEventListener('click', async () => {
+            if (enviandoPedido) return;
+
+            if (carrito.length === 0) {
+                avisoPedido('Agregá algo al carrito antes de enviar el pedido.', true);
+                return;
+            }
+
             const nombre = $('clienteNombre').value.trim();
+            const telefono = $('clienteTelefono').value.replace(/\D/g, '');
             const direccion = $('clienteDireccion').value.trim();
             const nota = $('clienteNota').value.trim();
-            if (!nombre) { avisoPedido('Escribí tu nombre.', true); $('clienteNombre').focus(); return; }
-            if (!direccion) { avisoPedido('Escribí la dirección de entrega (o "Retiro").', true); $('clienteDireccion').focus(); return; }
+            const medioPago = $('medioPago').value;
+            const emailComprador = $('emailComprador').value.trim();
 
-            const firma = JSON.stringify([carrito, nombre, direccion, nota]);
-            if (!envioActual || envioActual.firma !== firma) envioActual = { firma, codigo: nuevoCodigo() };
-            const codigo = envioActual.codigo;
+            if (!nombre) {
+                avisoPedido('Escribí tu nombre.', true);
+                $('clienteNombre').focus();
+                return;
+            }
 
-            const numero = NUMERO_WHATSAPP.replace(/\D/g, '');
-            const url = 'https://wa.me/' + numero + '?text=' + encodeURIComponent(armarMensaje(codigo, nombre, direccion, nota));
-            const a = document.createElement('a');
-            a.href = url; a.target = '_blank'; a.rel = 'noopener';
-            document.body.appendChild(a); a.click(); a.remove();
-            avisoPedido('Pedido #' + codigo + ': se abrió WhatsApp con tu pedido. Enviá el mensaje para confirmarlo.', false);
+            if (telefono.length < 8 || telefono.length > 15) {
+                avisoPedido('Ingresá un teléfono válido.', true);
+                $('clienteTelefono').focus();
+                return;
+            }
+
+            if (!direccion) {
+                avisoPedido('Escribí la dirección de entrega (o "Retiro").', true);
+                $('clienteDireccion').focus();
+                return;
+            }
+
+            if (!['mercado_pago', 'transferencia'].includes(medioPago)) {
+                avisoPedido('Seleccioná un medio de pago válido.', true);
+                $('medioPago').focus();
+                return;
+            }
+
+            if (medioPago === 'mercado_pago' && !/^\S+@\S+\.\S+$/.test(emailComprador)) {
+                avisoPedido('Ingresá un correo electrónico válido para Mercado Pago.', true);
+                $('emailComprador').focus();
+                return;
+            }
+
+            const detalle = carrito.map(item => ({
+                nombre: item.nombre,
+                precio: item.precio,
+                cantidad: item.cant,
+                subtotal: item.precio * item.cant
+            }));
+
+            const total = totalBrutoCarrito();
+            const descuentoPromocional = calcularDescuentoPromocional(total);
+            const totalFinal = total - descuentoPromocional;
+            const codigoAplicado = codigoPromocionalAplicado
+                ? codigoPromocionalAplicado.codigo
+                : null;
+
+            const contieneCombo = carrito.some(item =>
+                /^\d+\s+combos?:/i.test(item.nombre)
+            );
+
+            const tipoCompra = contieneCombo ? 'combo' : 'bebida';
+
+            const firma = JSON.stringify([
+                carrito,
+                nombre,
+                telefono,
+                direccion,
+                nota,
+                medioPago,
+                emailComprador,
+                codigoAplicado
+            ]);
+
+            if (!envioActual || envioActual.firma !== firma) {
+                envioActual = {
+                    firma,
+                    codigo: null,
+                    compraId: null,
+                    descuento: descuentoPromocional,
+                    totalFinal,
+                    subtotal: total
+                };
+            }
+
+            const boton = $('btnWhatsapp');
+            let ventanaWhatsApp = null;
+
+            enviandoPedido = true;
+            boton.disabled = true;
+            boton.textContent = medioPago === 'mercado_pago'
+                ? 'Registrando pedido...'
+                : 'Registrando pedido...';
+
+            try {
+                // WhatsApp solo se abre para pedidos con pago en efectivo.
+                // Mercado Pago redirige esta misma pestaña al checkout.
+                if (medioPago === 'transferencia') {
+                    ventanaWhatsApp = window.open('about:blank', '_blank');
+                }
+
+                // Si el pedido todavía no fue registrado, lo guardamos.
+                // Si ya se registró, reutilizamos el mismo ID.
+                if (!envioActual.compraId) {
+                    const { data, error } = await supabaseClient.rpc('registrar_pedido_con_promocion', {
+                        p_nombre: nombre,
+                        p_telefono: telefono,
+                        p_direccion: direccion,
+                        p_aclaraciones: nota,
+                        p_detalle: detalle,
+                        p_importe_original: total,
+                        p_tipo_compra: tipoCompra,
+                        p_medio_pago: medioPago,
+                        p_codigo_promocional: codigoAplicado,
+                        p_email_comprador: emailComprador || null
+                    });
+
+                    if (error) throw error;
+
+                    if (!data || !data.id || !data.codigo) {
+                        throw new Error('Supabase no devolvió los datos del pedido.');
+                    }
+
+                    envioActual.compraId = data.id;
+                    envioActual.codigo = data.codigo;
+                    envioActual.descuento = Number(data.descuento || 0);
+                    envioActual.totalFinal = Number(data.total || total);
+                    envioActual.subtotal = total;
+                }
+
+                if (medioPago === 'mercado_pago') {
+                    boton.textContent = 'Generando enlace de pago...';
+
+                    const { data: pago, error: errorPago } =
+                        await supabaseClient.functions.invoke(
+                            'crear-pago-mercadopago',
+                            {
+                                body: {
+                                    compra_id: envioActual.compraId
+                                }
+                            }
+                        );
+
+                    if (errorPago) throw errorPago;
+
+                    if (!pago || !pago.correcto || !pago.checkout_url) {
+                        throw new Error(
+                            pago && pago.error
+                                ? pago.error
+                                : 'Mercado Pago no devolvió un enlace de pago válido.'
+                        );
+                    }
+
+                    avisoPedido(
+                        'Pedido ' + envioActual.codigo + ' registrado. Redirigiendo a Mercado Pago...',
+                        false
+                    );
+
+                    window.location.href = pago.checkout_url;
+                    return;
+                }
+
+                const numero = NUMERO_WHATSAPP.replace(/\D/g, '');
+
+                const mensaje = armarMensaje(
+                    envioActual.codigo,
+                    nombre,
+                    telefono,
+                    direccion,
+                    nota,
+                    medioPago,
+                    envioActual.subtotal,
+                    envioActual.descuento,
+                    envioActual.totalFinal
+                );
+
+                const url = 'https://wa.me/' + numero + '?text=' +
+                    encodeURIComponent(mensaje);
+
+                if (ventanaWhatsApp && !ventanaWhatsApp.closed) {
+                    ventanaWhatsApp.location.href = url;
+                } else {
+                    throw new Error(
+                        'El pedido se guardó correctamente, pero el navegador bloqueó WhatsApp. Volvé a presionar el botón para abrirlo sin duplicar el pedido.'
+                    );
+                }
+
+                avisoPedido(
+                    'Pedido registrado correctamente. Tu código de pedido es ' +
+                    envioActual.codigo + '. Ahora enviá el mensaje por WhatsApp.',
+                    false
+                );
+
+            } catch (error) {
+                console.error('Error al registrar el pedido:', error);
+
+                if (ventanaWhatsApp && !ventanaWhatsApp.closed) {
+                    ventanaWhatsApp.close();
+                }
+
+                avisoPedido(
+                    'No se pudo completar el envío: ' + error.message,
+                    true
+                );
+
+            } finally {
+                enviandoPedido = false;
+                boton.disabled = false;
+                boton.textContent = $('medioPago').value === 'mercado_pago'
+                    ? 'Pagar con Mercado Pago'
+                    : 'Enviar pedido por WhatsApp';
+            }
         });
 
         $('btnVaciar').addEventListener('click', () => {
             carrito.length = 0;
             envioActual = null;
+            codigoPromocionalAplicado = null;
+            $('codigoPromocional').value = '';
+            $('btnAplicarCodigo').textContent = 'Aplicar';
+            mostrarEstadoCodigo('');
             renderCarrito();
             avisoPedido('', false);
         });
 
+        $('btnAplicarCodigo').addEventListener('click', () => {
+            if (codigoPromocionalAplicado) {
+                quitarCodigoPromocional();
+            } else {
+                aplicarCodigoPromocional();
+            }
+        });
+
+        $('codigoPromocional').addEventListener('input', () => {
+            if (codigoPromocionalAplicado &&
+                $('codigoPromocional').value.trim().toUpperCase() !== codigoPromocionalAplicado.codigo) {
+                codigoPromocionalAplicado = null;
+                $('btnAplicarCodigo').textContent = 'Aplicar';
+                mostrarEstadoCodigo('El código cambió. Volvé a aplicarlo para validarlo.');
+                renderCarrito();
+            }
+        });
+
+        $('codigoPromocional').addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                if (!codigoPromocionalAplicado) {
+                    aplicarCodigoPromocional();
+                }
+            }
+        });
+
         renderCarrito();
 
-        // ================= MT CLUB: DEMO LOCAL =================
-        // Esta versión usa localStorage y pagos simulados. No usar en producción.
-        const MTC_KEY = 'mtClubDemo_v1';
-        let mtcCodigoEnviado = false;
-        let mtcUsuarioActual = localStorage.getItem('mtClubDemoUsuario') || '';
+        // ================= MT CLUB: SUPABASE =================
 
-        function mtcLeerDatos() {
-            try {
-                const datos = JSON.parse(localStorage.getItem(MTC_KEY) || '{}');
-                if (!datos.usuarios) datos.usuarios = {};
-                if (!datos.pendientes) datos.pendientes = [];
-                if (!datos.movimientos) datos.movimientos = [];
-                return datos;
-            } catch (e) {
-                return { usuarios: {}, pendientes: [], movimientos: [] };
-            }
-        }
-        function mtcGuardarDatos(datos) {
-            localStorage.setItem(MTC_KEY, JSON.stringify(datos));
-        }
-        function mtcNormalizarTelefono(valor) { return valor.replace(/\D/g, ''); }
-        function mtcUsuario() {
-            const datos = mtcLeerDatos();
-            return mtcUsuarioActual ? datos.usuarios[mtcUsuarioActual] : null;
-        }
-        function mtcFormato(valor) {
-            return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(valor);
-        }
-        function mtcEscapar(texto) {
-            return String(texto).replace(/[&<>'"]/g, function (c) {
-                return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' })[c];
-            });
-        }
-        function mtcEstado(texto, id) { document.getElementById(id).textContent = texto; }
-        function mtcAgregarSello(usuario, datos, pedidoId) {
-            // El ID del pedido impide acreditar dos veces la misma compra.
-            if (datos.movimientos.some(m => m.pedidoId === pedidoId && m.tipo === 'sello')) return false;
-            usuario.sellos += 1;
-            datos.movimientos.unshift({ telefono: mtcUsuarioActual, tipo: 'sello', detalle: 'Sello acreditado por compra', fecha: new Date().toLocaleString('es-AR'), pedidoId: pedidoId });
-            if (usuario.sellos >= 10) {
-                usuario.sellos -= 10;
-                if (!usuario.recompensaActiva) usuario.recompensaActiva = true;
-                else usuario.recompensasEnEspera += 1;
-                datos.movimientos.unshift({ telefono: mtcUsuarioActual, tipo: 'recompensa', detalle: 'Tarjeta completada: 10% de descuento desbloqueado', fecha: new Date().toLocaleString('es-AR') });
-                alert('🎉 ¡Felicitaciones!\n\nCompletaste los 10 sellos de MT Club y desbloqueaste un 10% de descuento para tu próxima compra de bebidas.');
-            }
-            return true;
-        }
-        function mtcAprobarCompra(compra, datos) {
-            const usuario = datos.usuarios[compra.telefono];
-            if (!usuario || compra.estado === 'aprobado') return;
-            compra.estado = 'aprobado';
-            if (compra.usaDescuento) {
-                usuario.recompensaActiva = false;
-                datos.movimientos.unshift({ telefono: compra.telefono, tipo: 'descuento', detalle: 'Descuento del 10% utilizado (' + mtcFormato(compra.descuento) + ')', fecha: new Date().toLocaleString('es-AR'), pedidoId: compra.id });
-                if (usuario.recompensasEnEspera > 0) {
-                    usuario.recompensasEnEspera -= 1;
-                    usuario.recompensaActiva = true;
-                }
-                // Las compras con descuento no generan sellos.
-            } else {
-                mtcAgregarSello(usuario, datos, compra.id);
-            }
-            datos.movimientos.unshift({ telefono: compra.telefono, tipo: 'compra', detalle: 'Compra aprobada por ' + mtcFormato(compra.totalFinal) + ' (' + compra.metodo + ')', fecha: new Date().toLocaleString('es-AR'), pedidoId: compra.id });
-            mtcGuardarDatos(datos);
-            mtcRender();
-        }
-        function mtcRender() {
-            const usuario = mtcUsuario();
-            const registro = document.getElementById('mtcRegistro');
-            const cuenta = document.getElementById('mtcCuenta');
-            const zona = document.getElementById('mtcZonaPrueba');
-            if (!usuario) {
-                registro.classList.remove('mtc-hidden');
-                cuenta.classList.add('mtc-hidden');
-                zona.classList.add('mtc-hidden');
-                return;
-            }
-            registro.classList.add('mtc-hidden');
-            cuenta.classList.remove('mtc-hidden');
-            zona.classList.remove('mtc-hidden');
-            document.getElementById('mtcSaludo').textContent = usuario.nombre + ' · ' + mtcUsuarioActual;
-            document.getElementById('mtcProgreso').textContent = usuario.sellos + ' de 10 sellos';
-            document.getElementById('mtcPorcentaje').textContent = (usuario.sellos * 10) + '%';
-            document.getElementById('mtcSellos').innerHTML = Array.from({length:10}, (_,i) => '<div class="mtc-stamp ' + (i < usuario.sellos ? 'filled' : '') + '">' + (i < usuario.sellos ? '✓' : (i+1)) + '</div>').join('');
-            let recompensa = usuario.recompensaActiva ? 'Tenés un descuento del 10% disponible.' : 'Todavía no tenés una recompensa disponible.';
-            if (usuario.recompensasEnEspera > 0) recompensa += ' Recompensas en espera: ' + usuario.recompensasEnEspera + '.';
-            document.getElementById('mtcRecompensa').textContent = recompensa;
-            const movimientos = mtcLeerDatos().movimientos.filter(m => m.telefono === mtcUsuarioActual).slice(0,12);
-            document.getElementById('mtcHistorial').innerHTML = movimientos.length ? movimientos.map(m => '<li><strong>' + mtcEscapar(m.detalle) + '</strong><br><span class="mtc-muted">' + mtcEscapar(m.fecha) + '</span></li>').join('') : '<li class="mtc-muted">Todavía no hay movimientos.</li>';
-            const usar = document.getElementById('mtcUsarDescuento');
-            usar.disabled = !usuario.recompensaActiva;
-            if (!usuario.recompensaActiva) usar.checked = false;
-            mtcRenderAdmin();
-        }
-        function mtcRenderAdmin() {
-            const datos = mtcLeerDatos();
-            const pendientes = datos.pendientes.filter(p => p.estado === 'pendiente');
-            const contenedor = document.getElementById('mtcPendientes');
-            if (!pendientes.length) {
-                contenedor.innerHTML = '<p class="mtc-muted">No hay transferencias pendientes.</p>';
-                return;
-            }
-            contenedor.innerHTML = pendientes.map(p => '<div class="mtc-card" style="margin:.6rem 0"><strong>' + mtcEscapar(p.nombre) + '</strong> · ' + mtcEscapar(p.telefono) + '<br>Pedido ' + mtcEscapar(p.id) + ' · ' + mtcFormato(p.totalFinal) + '<br><span class="mtc-muted">Importe informado: ' + mtcFormato(p.importe) + '</span><div class="mtc-actions"><button type="button" class="btn" data-mtc-aprobar="' + mtcEscapar(p.id) + '">Aprobar transferencia de prueba</button></div></div>').join('');
-            contenedor.querySelectorAll('[data-mtc-aprobar]').forEach(b => b.addEventListener('click', () => {
-                const d = mtcLeerDatos();
-                const compra = d.pendientes.find(x => x.id === b.dataset.mtcAprobar);
-                if (compra && compra.estado === 'pendiente') mtcAprobarCompra(compra, d);
-            }));
+        function mtcNormalizarTelefono(valor) {
+            return valor.replace(/\D/g, '');
         }
 
-        document.getElementById('mtcEnviarCodigo').addEventListener('click', () => {
+        function mtcEstado(texto, id, esError = false) {
+            const elemento = document.getElementById(id);
+            elemento.textContent = texto;
+            elemento.style.color = esError ? 'var(--acento)' : 'var(--ok)';
+        }
+
+        function mtcMostrarSellos(cantidad) {
+            const sellos = Math.max(0, Math.min(10, Number(cantidad) || 0));
+
+            document.getElementById('mtcProgreso').textContent =
+                sellos + ' de 10 sellos';
+
+            document.getElementById('mtcPorcentaje').textContent =
+                Math.round((sellos / 10) * 100) + '%';
+
+            document.getElementById('mtcSellos').innerHTML =
+                Array.from({ length: 10 }, (_, i) =>
+                    '<div class="mtc-stamp ' +
+                    (i < sellos ? 'filled' : '') +
+                    '">' + (i < sellos ? '✓' : (i + 1)) + '</div>'
+                ).join('');
+        }
+
+        async function mtcConsultarTarjeta() {
             const nombre = document.getElementById('mtcNombre').value.trim();
-            const telefono = mtcNormalizarTelefono(document.getElementById('mtcTelefono').value);
-            if (!nombre || telefono.length < 8) { mtcEstado('Ingresá un nombre y un teléfono válido.', 'mtcRegistroEstado'); return; }
+
+            const telefono = mtcNormalizarTelefono(
+                document.getElementById('mtcTelefono').value
+            );
+
+            const boton = document.getElementById('mtcConsultar');
+
+            if (!nombre || telefono.length < 8) {
+                mtcEstado(
+                    'Ingresá tu nombre y un teléfono válido.',
+                    'mtcRegistroEstado',
+                    true
+                );
+                return;
+            }
+
             document.getElementById('mtcTelefono').value = telefono;
-            mtcCodigoEnviado = true;
-            document.getElementById('mtcVerificacion').classList.remove('mtc-hidden');
-            mtcEstado('Código de prueba enviado: 123456. No se envió un SMS real.', 'mtcRegistroEstado');
-        });
-        document.getElementById('mtcVerificar').addEventListener('click', () => {
-            const codigo = document.getElementById('mtcCodigo').value.trim();
-            const telefono = mtcNormalizarTelefono(document.getElementById('mtcTelefono').value);
-            const nombre = document.getElementById('mtcNombre').value.trim();
-            if (!mtcCodigoEnviado || codigo !== '123456') { mtcEstado('Código incorrecto. En esta demo utilizá 123456.', 'mtcRegistroEstado'); return; }
-            const datos = mtcLeerDatos();
-            if (!datos.usuarios[telefono]) datos.usuarios[telefono] = { nombre: nombre, sellos: 0, recompensaActiva: false, recompensasEnEspera: 0 };
-            else datos.usuarios[telefono].nombre = nombre || datos.usuarios[telefono].nombre;
-            mtcGuardarDatos(datos);
-            mtcUsuarioActual = telefono;
-            localStorage.setItem('mtClubDemoUsuario', telefono);
-            mtcRender();
-        });
-        document.getElementById('mtcSalir').addEventListener('click', () => {
-            mtcUsuarioActual = '';
-            localStorage.removeItem('mtClubDemoUsuario');
-            mtcRender();
-        });
-        document.getElementById('mtcImporte').addEventListener('input', () => {
-            const importe = Number(document.getElementById('mtcImporte').value) || 0;
-            const usuario = mtcUsuario();
-            const check = document.getElementById('mtcUsarDescuento');
-            const valido = usuario && usuario.recompensaActiva && importe >= 10000 && check.checked;
-            document.getElementById('mtcCalculoDescuento').textContent = check.checked ? (importe < 10000 ? 'El descuento requiere un subtotal mínimo de $10.000.' : (usuario && usuario.recompensaActiva ? 'Descuento de prueba: ' + mtcFormato(importe * .10) + '. Total: ' + mtcFormato(importe * .90) + '.' : 'No tenés una recompensa disponible.')) : 'El descuento requiere una recompensa disponible y una compra mínima de $10.000.';
-        });
-        document.getElementById('mtcUsarDescuento').addEventListener('change', () => document.getElementById('mtcImporte').dispatchEvent(new Event('input')));
-        document.getElementById('mtcCrearCompra').addEventListener('click', () => {
-            const usuario = mtcUsuario();
-            if (!usuario) return;
-            const importe = Number(document.getElementById('mtcImporte').value);
-            const metodo = document.getElementById('mtcMetodo').value;
-            const usaDescuento = document.getElementById('mtcUsarDescuento').checked;
-            if (!Number.isFinite(importe) || importe <= 0) { mtcEstado('Ingresá un importe válido.', 'mtcCompraEstado'); return; }
-            if (usaDescuento && (!usuario.recompensaActiva || importe < 10000)) { mtcEstado('Para usar el descuento necesitás una recompensa disponible y un subtotal de al menos $10.000.', 'mtcCompraEstado'); return; }
-            const datosPrevios = mtcLeerDatos();
-            if (usaDescuento && datosPrevios.pendientes.some(p => p.telefono === mtcUsuarioActual && p.estado === 'pendiente' && p.usaDescuento)) { mtcEstado('Ya tenés una transferencia pendiente que reserva tu descuento. Esperá su validación antes de crear otra compra con recompensa.', 'mtcCompraEstado'); return; }
-            const id = 'DEMO-' + Date.now();
-            const descuento = usaDescuento ? Math.round(importe * .10) : 0;
-            const compra = { id, telefono: mtcUsuarioActual, nombre: usuario.nombre, importe, descuento, totalFinal: importe - descuento, usaDescuento, metodo, estado: metodo === 'transferencia' ? 'pendiente' : 'procesando' };
-            const datos = mtcLeerDatos();
-            if (metodo === 'transferencia') {
-                datos.pendientes.push(compra);
-                datos.movimientos.unshift({ telefono: mtcUsuarioActual, tipo: 'pendiente', detalle: 'Transferencia pendiente de validación · ' + mtcFormato(compra.totalFinal), fecha: new Date().toLocaleString('es-AR'), pedidoId: id });
-                mtcGuardarDatos(datos);
-                mtcEstado('Transferencia simulada creada. Abrí el panel administrador y aprobala para acreditar el sello o consumir el descuento.', 'mtcCompraEstado');
-                mtcRender();
-            } else {
-                mtcAprobarCompra(compra, datos);
-                mtcEstado('Pago de Mercado Pago simulado como aprobado. Se actualizó tu tarjeta.', 'mtcCompraEstado');
+
+            boton.disabled = true;
+            boton.textContent = 'Consultando...';
+
+            mtcEstado('Buscando tu tarjeta...', 'mtcRegistroEstado');
+
+            try {
+                const { data: sellosData, error: sellosError } =
+                    await supabaseClient.rpc('consultar_sellos', {
+                        p_nombre: nombre,
+                        p_telefono: telefono
+                    });
+
+                if (sellosError) throw sellosError;
+
+                if (!sellosData || sellosData.length === 0) {
+                    document.getElementById('mtcCuenta').classList.add('mtc-hidden');
+
+                    mtcEstado(
+                        'No encontramos una cuenta con ese nombre y teléfono.',
+                        'mtcRegistroEstado',
+                        true
+                    );
+
+                    return;
+                }
+
+                const { data: recompensasData, error: recompensasError } =
+                    await supabaseClient.rpc('consultar_recompensas', {
+                        p_nombre: nombre,
+                        p_telefono: telefono
+                    });
+
+                if (recompensasError) throw recompensasError;
+
+                const cantidadSellos = Number(sellosData[0].cantidad_sellos) || 0;
+                const recompensas = recompensasData || [];
+
+                document.getElementById('mtcSaludo').textContent =
+                    sellosData[0].nombre + ' · ' + telefono;
+
+                mtcMostrarSellos(cantidadSellos);
+
+                const textoRecompensa = document.getElementById('mtcRecompensa');
+                const listaRecompensas = document.getElementById('mtcListaRecompensas');
+
+                if (recompensas.length > 0) {
+                    textoRecompensa.textContent =
+                        'Tenés ' + recompensas.length +
+                        ' recompensa(s) disponible(s).';
+
+                    listaRecompensas.innerHTML = recompensas.map((r, i) =>
+                        '<p>🎁 Recompensa ' + (i + 1) + ': ' +
+                        Number(r.porcentaje_descuento) +
+                        '% de descuento disponible.</p>'
+                    ).join('');
+                } else {
+                    textoRecompensa.textContent =
+                        'Todavía no tenés recompensas disponibles.';
+
+                    listaRecompensas.textContent = '';
+                }
+
+                document.getElementById('mtcRegistro').classList.add('mtc-hidden');
+                document.getElementById('mtcCuenta').classList.remove('mtc-hidden');
+
+                mtcEstado(
+                    'Tarjeta encontrada correctamente.',
+                    'mtcRegistroEstado'
+                );
+
+            } catch (error) {
+                console.error('Error al consultar MT Club:', error);
+
+                mtcEstado(
+                    'No se pudo consultar la tarjeta. Revisá la conexión e intentá nuevamente.',
+                    'mtcRegistroEstado',
+                    true
+                );
+
+            } finally {
+                boton.disabled = false;
+                boton.textContent = 'Consultar tarjeta';
             }
-            document.getElementById('mtcUsarDescuento').checked = false;
-            document.getElementById('mtcImporte').value = '';
-            document.getElementById('mtcImporte').dispatchEvent(new Event('input'));
-        });
-        document.getElementById('mtcMostrarAdmin').addEventListener('click', () => {
-            document.getElementById('mtcAdmin').classList.toggle('mtc-hidden');
-            mtcRenderAdmin();
-            document.getElementById('mtcAdmin').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
-        document.getElementById('mtcReset').addEventListener('click', () => {
-            if (!confirm('¿Seguro que querés borrar todos los datos de prueba de MT Club en este navegador?')) return;
-            localStorage.removeItem(MTC_KEY);
-            localStorage.removeItem('mtClubDemoUsuario');
-            mtcUsuarioActual = '';
-            mtcCodigoEnviado = false;
-            document.getElementById('mtcVerificacion').classList.add('mtc-hidden');
+        }
+
+        document.getElementById('mtcConsultar').addEventListener(
+            'click',
+            mtcConsultarTarjeta
+        );
+
+        document.getElementById('mtcSalir').addEventListener('click', () => {
+            document.getElementById('mtcCuenta').classList.add('mtc-hidden');
+            document.getElementById('mtcRegistro').classList.remove('mtc-hidden');
+
             document.getElementById('mtcNombre').value = '';
             document.getElementById('mtcTelefono').value = '';
-            document.getElementById('mtcCodigo').value = '';
-            mtcRender();
-            mtcEstado('Datos de prueba reiniciados.', 'mtcRegistroEstado');
+            document.getElementById('mtcRegistroEstado').textContent = '';
+            document.getElementById('mtcListaRecompensas').textContent = '';
         });
-        mtcRender();
-        // =============== FIN MT CLUB: DEMO LOCAL ===============
+
+        // =============== FIN MT CLUB: SUPABASE ===============
 
     </script>
 </body>
